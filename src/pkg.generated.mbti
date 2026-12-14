@@ -1,0 +1,67 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonsft"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn serialize(Array[(String, TensorView)], metadata? : Map[String, String]) -> Bytes raise SftError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror SftError {
+  Refused(String)
+  Exceeded(String)
+}
+pub impl Show for SftError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum DType {
+  Bool
+  U8
+  I8
+  I16
+  U16
+  I32
+  U32
+  I64
+  U64
+  F16
+  Bf16
+  F8E4M3
+  F8E5M2
+  F32
+  F64
+}
+pub fn DType::byte_size(Self) -> Int32
+pub fn DType::code(Self) -> String
+pub fn DType::from_code(StringView) -> Self?
+
+pub struct SafeTensors {
+  metadata : Map[String, String]
+  tensors : Map[String, TensorView]
+  names : Array[String]
+}
+pub fn SafeTensors::deserialize(BytesView, max_header_size? : Int32) -> Self raise SftError
+pub fn SafeTensors::get(Self, String) -> TensorView?
+pub fn SafeTensors::length(Self) -> Int32
+
+pub struct ShardIndex {
+  total_size : Int64?
+  weight_map : Map[String, String]
+}
+pub fn ShardIndex::parse(StringView) -> Self raise SftError
+pub fn ShardIndex::shard_of(Self, String) -> String?
+pub fn ShardIndex::shards(Self) -> Array[String]
+
+pub(all) struct TensorView {
+  dtype : DType
+  shape : Array[Int32]
+  data : BytesView
+}
+
+// Type aliases
+
+// Traits
