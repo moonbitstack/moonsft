@@ -15,15 +15,17 @@ pub fn pad8(
 }
 
 ///|
-/// Verifies that `[start, end]` continues `prev_end` contiguously without overlap, gaps, or overflow.
+/// Verifies that `[start, stop]` continues `prev_end` contiguously without overlap, gaps, or overflow.
 pub fn span_contiguous(
   prev_end : Int32,
   start : Int32,
-  end : Int32,
+  stop : Int32,
   total : Int32,
 ) -> Bool where {
   proof_require: prev_end >= 0 && total >= 0,
-  proof_ensure: ok => !ok || (start == prev_end && start <= end && end <= total),
+  proof_ensure: ok => {
+    !ok || (start == prev_end && start <= stop && stop <= total)
+  },
 } {
-  start == prev_end && start <= end && end <= total
+  start == prev_end && start <= stop && stop <= total
 }

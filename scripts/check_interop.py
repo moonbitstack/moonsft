@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Bidirectional conformance check against HuggingFace `safetensors`."""
 
-import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
 
 import numpy as np
+from safetensors import safe_open
 from safetensors.numpy import load_file, save_file
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,19 +28,16 @@ def main():
         save_file(tensors, str(in_path), metadata={"source": "py", "step": "1"})
         raw_hex = in_path.read_bytes().hex()
 
-        probe_dir = tmp_dir / "probe"
-        (probe_dir / "src").mkdir(parents=True)
-        (probe_dir / "moon.mod").write_text(
-            'name = "moonsft-interop"\nversion = "0.1.0"\n'
-            f'deps = {{ "moonbitstack/moonsft" = {{ path = "{ROOT.as_posix()}" }} }}\n',
-            encoding="utf-8",
-        )
-        (probe_dir / "src" / "moon.pkg").write_text(
-            'import { "moonbitstack/moonsft" }\npkgtype(kind: "executable")\n',
-            encoding="utf-8",
-        )
-        (probe_dir / "src" / "main.mbt").write_text(
-            f'''
+        probe_dir = ROOT / "src" / "interop_probe"
+        shutil.rmtree(probe_dir, ignore_errors=True)
+        probe_dir.mkdir(parents=True)
+        try:
+            (probe_dir / "moon.pkg").write_text(
+                'import {\n  "moonbitstack/moonsft",\n}\n\npkgtype(kind: "executable")\n',
+                encoding="utf-8",
+            )
+            (probe_dir / "main.mbt").write_text(
+                f'''
 fn hex_to_bytes(s : String) -> Bytes {{
   let len = s.length() / 2
   Bytes::makei(len, fn(i) {{
@@ -73,14 +71,16 @@ fn main {{
   println(bytes_to_hex(re))
 }}
 ''',
-            encoding="utf-8",
-        )
-        res = subprocess.run(
-            ["moon", "run", "src", "--target", "native"],
-            cwd=probe_dir,
-            capture_output=True,
-            text=True,
-        )
+                encoding="utf-8",
+            )
+            res = subprocess.run(
+                ["moon", "run", "src/interop_probe", "--target", "native"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+            )
+        finally:
+            shutil.rmtree(probe_dir, ignore_errors=True)
         if res.returncode != 0:
             print(res.stdout)
             print(res.stderr, file=sys.stderr)
@@ -91,6 +91,8 @@ fn main {{
         assert set(reloaded.keys()) == set(tensors.keys())
         for k, arr in tensors.items():
             assert np.array_equal(reloaded[k], arr), f"mismatch on {k}"
+        with safe_open(str(out_path), framework="numpy") as f:
+            assert f.metadata() == {"source": "py", "step": "1"}
         print(f"interop: {len(tensors)} tensors + metadata round-tripped with safetensors")
 
 
