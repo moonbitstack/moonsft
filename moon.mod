@@ -1,6 +1,6 @@
 name = "moonbitstack/moonsft"
 
-version = "0.0.2"
+version = "0.1.0"
 
 readme = "README.md"
 
@@ -24,6 +24,6 @@ description = "Zero-copy Safetensors weight container and shard index codec for 
 source = "src"
 
 import {
-  "moonbitstack/moonvar@0.3.3",
+  "moonbitstack/moonvar@0.3.4",
   "moonbitstack/moonjson@0.5.3",
 }
