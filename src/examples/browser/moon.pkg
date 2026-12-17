@@ -1,0 +1,16 @@
+// Browser glue for the docs site: exports the library's real parsing and
+// validation through a JavaScript foreign library built in the Docs workflow.
+pkgtype(kind: "foreign_library")
+
+supported_targets = "js"
+
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonjson",
+  "moonbitstack/moonsft",
+  "moonbitstack/moonvar/fixed",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
