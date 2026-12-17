@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showcase — moonsft</title>
+<meta name="description" content="Interactive optical bench for moonsft: live Safetensors parsing, canonical round-trip, resin slices, spectral core plane, shard manifest routing and dtype spectrum.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10' y1='55' x2='55' y2='9' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232ec5f4'/%3E%3Cstop offset='.36' stop-color='%238b7bf7'/%3E%3Cstop offset='.68' stop-color='%23ff8fb7'/%3E%3Cstop offset='1' stop-color='%23ffb18c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6' stroke='url(%23g)' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<script>
+(function(){try{var r=document.documentElement,s=sessionStorage,g=function(k){try{return s.getItem(k)}catch(e){return null}},c=g('moonsft.theme')||'system',tz=g('moonsft.tz')||'',dark=false;if(c==='dark')dark=true;else if(c==='light')dark=false;else if(c==='scheduled'){var h;try{var p=new Intl.DateTimeFormat('en-US',{timeZone:tz||undefined,hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());h=+((p.filter(function(x){return x.type==='hour'})[0]||{}).value||0)}catch(e){h=new Date().getHours()}dark=!(h>=7&&h<19)}else dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',c);r.style.colorScheme=dark?'dark':'light';var l=g('moonsft.lang'),zh=l==='zh'||(!l&&((navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().indexOf('zh')===0));r.setAttribute('lang',zh?'zh-CN':'en');}catch(e){r.setAttribute('data-theme','light')}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html" aria-label="moonsft home">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sft-nav" x1="10" y1="55" x2="55" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2ec5f4"/><stop offset=".36" stop-color="#8b7bf7"/><stop offset=".68" stop-color="#ff8fb7"/><stop offset="1" stop-color="#ffb18c"/>
+    </linearGradient>
+  </defs>
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="url(#sft-nav)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 43.3C14.4 27.2 25.7 18.4 36.9 20.6C48 22.9 49.1 35 40 38.2C29.4 41.9 18.4 37.3 19.4 29.1C20.3 21.6 35.4 16.2 46.7 27.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+      <span class="word">moonsft</span>
+      <span class="sub" data-zh="Safetensors · MoonBit">Safetensors · MoonBit</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-nav="home" data-zh="主页">Home</a>
+      <a href="guide.html" data-nav="guide" data-zh="指南">Guide</a>
+      <a href="api.html" data-nav="api" data-zh="API">API</a>
+      <a href="showcase.html" data-nav="showcase" data-zh="展示" aria-current="page">Showcase</a>
+      <a class="gh" href="https://github.com/moonbitstack/moonsft" title="GitHub repository" aria-label="GitHub repository" data-zh-title="GitHub 仓库"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.42.36.79 1.08.79 2.18v3.23c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+    </nav>
+    <div class="header-tools">
+      <div class="theme-wrap">
+        <button type="button" class="glass-chip" data-theme-trigger aria-expanded="false" aria-controls="theme-drawer" aria-label="Theme: System">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          <span data-theme-current>System</span>
+        </button>
+        <div class="theme-drawer" id="theme-drawer" data-theme-drawer hidden>
+          <p class="drawer-title" data-zh="显示主题">Display theme</p>
+          <div class="theme-options" role="group" aria-label="Theme">
+            <button type="button" class="theme-opt" data-theme-opt="system"><b data-zh="跟随系统">System</b><span data-zh="跟随设备外观">Follow device</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="light"><b data-zh="浅色">Light</b><span data-zh="明亮纸面">Bright paper</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="dark"><b data-zh="深色">Dark</b><span data-zh="深墨展柜">Ink gallery</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="scheduled"><b data-zh="定时 07–19">Scheduled</b><span data-zh="07:00–19:00 浅色">07:00–19:00 light</span></button>
+          </div>
+          <div class="tz-block">
+            <label for="tz-input" data-zh="定时模式的 IANA 时区">IANA time zone for scheduled mode</label>
+            <input id="tz-input" type="text" data-tz-input spellcheck="false" autocomplete="off" placeholder="Asia/Shanghai" aria-label="IANA time zone">
+            <p class="tz-status" data-tz-status role="status"></p>
+          </div>
+          <p class="drawer-note" data-zh="首次访问跟随系统浅色或深色；手动选择保存在本次会话。定时模式在所选时区 07:00–19:00 使用浅色主题。">First visit follows the system light or dark preference; manual choices last for this session. Scheduled mode is light from 07:00 to 19:00 in the chosen zone.</p>
+        </div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="page-intro wrap">
+  <span class="eyebrow" data-zh="在线实验台 · 浏览器内实编 MoonBit">Optical bench · compiled MoonBit in the browser</span>
+  <h1 data-zh-html="把头部<em class=&quot;grad-text&quot;>举到光下。</em>">Hold a header <em class="grad-text">up to the light.</em></h1>
+  <p class="lead" data-zh-html="这个页面直接运行编译为 JavaScript 的 <code>moonsft</code>：编辑头部 JSON 与载荷十六进制，切换畸形样本，查看树脂切片与光谱磁芯阵列随之重铸，再试分片清单查询与 15 种标量的光谱目录。">This page runs <code>moonsft</code> compiled to JavaScript. Edit the header JSON and payload hex or switch a malformed specimen; the resin slabs and spectral core plane recast themselves from the result. Then try the shard manifest lookup and the fifteen-dtype spectrum.</p>
+</section>
+
+<section class="block wrap" id="bench">
+  <div class="block-rule"><b data-zh="01 / 实时光学实验台">01 / Live optical bench</b><span data-zh="每次点击都调用编译后的库">every click calls the compiled library</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="输入头部，<em>查看真实判定。</em>">Type a header, <em>watch the verdict.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="修改头部或载荷后按 <b>反序列化</b>；也可以点 <b>序列化 → 再解析</b>，让解析出的视图重新写回规范字节并逐字节比较。任何错误都由库给出真实原因，而不是前端模拟。">Edit the header or payload and press <b>Deserialize</b>; or press <b>serialize → parse</b> to write the parsed views back into canonical bytes and compare them byte for byte. Every error reason comes from the library, not a front-end mock.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="bench">
+      <div class="glass">
+        <div class="panel-head"><b data-zh="样本输入">Specimen input</b><span data-zh="头部 + 数据">header + payload</span></div>
+        <div class="panel-pad">
+          <div class="samples">
+            <button type="button" class="chip-btn" data-sample="model" data-zh="模型样本">model sample</button>
+            <button type="button" class="chip-btn" data-sample="micro" data-zh="极简样本">micro sample</button>
+          </div>
+          <div class="samples" aria-label="Malformed specimens" style="margin-bottom:18px">
+            <button type="button" class="chip-btn" data-case="overlap" data-zh="偏移重叠">overlap</button>
+            <button type="button" class="chip-btn" data-case="gap" data-zh="空洞">gap</button>
+            <button type="button" class="chip-btn" data-case="trailing" data-zh="尾部多余">trailing</button>
+            <button type="button" class="chip-btn" data-case="bad-dtype" data-zh="未知 dtype">bad dtype</button>
+            <button type="button" class="chip-btn" data-case="overflow" data-zh="形状溢出">overflow</button>
+            <button type="button" class="chip-btn" data-case="bad-meta" data-zh="元数据非字符串">bad meta</button>
+            <button type="button" class="chip-btn" data-case="mismatch" data-zh="跨度不匹配">mismatch</button>
+          </div>
+          <label class="field"><span class="cap"><span data-zh="头部 JSON">Header JSON</span><em data-zh="UTF-8">UTF-8</em></span><textarea data-header spellcheck="false" aria-label="Safetensors header JSON"></textarea></label>
+          <label class="field"><span class="cap"><span data-zh="张量载荷">Tensor payload</span><em data-zh="十六进制字节">hex bytes</em></span><textarea data-payload spellcheck="false" aria-label="Tensor payload hex"></textarea></label>
+          <label class="checkline"><input type="checkbox" data-pad checked> <span data-zh="把头部补齐到 8 字节边界">Pad header to an 8-byte boundary</span></label><br>
+          <button type="button" class="btn-main" data-run="build"><span data-zh="反序列化">Deserialize</span> <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="glass">
+        <div class="panel-head"><b data-zh="折射后的视图">Refracted view</b><span>SafeTensors::deserialize</span></div>
+        <div class="verdict is-ok" data-result-status><span class="verdict-dot" aria-hidden="true"></span><strong>ACCEPTED</strong><span class="verdict-msg">Valid Safetensors container · 4 tensors</span></div>
+        <div class="stats">
+          <div><b data-stat="header_len">—</b><span data-zh="头部长度">Header length</span></div>
+          <div><b data-stat="header_aligned">—</b><span data-zh="对齐">Alignment</span></div>
+          <div><b data-stat="data_len">—</b><span data-zh="载荷">Payload</span></div>
+          <div><b data-stat="tensor_count">—</b><span data-zh="张量">Tensors</span></div>
+        </div>
+        <div class="metas" data-metadata></div>
+        <div class="tensor-header"><span data-zh="张量">TENSOR</span><span data-zh="类型">DTYPE</span><span data-zh="形状">SHAPE</span><span data-zh="字节">BYTES</span><span data-zh="跨度">SPAN</span><span data-zh="预览">PREVIEW</span></div>
+        <div data-tensors></div>
+        <div class="rt">
+          <div class="rt-head">
+            <span data-roundtrip-state>not run</span>
+            <button type="button" class="btn-sm" data-run="roundtrip"><span data-zh="序列化 → 再解析">serialize → parse</span></button>
+          </div>
+          <div class="rt-facts"><span><span data-zh="规范头部">Canonical header</span> <b data-roundtrip-header>—</b></span><span><span data-zh="重新载入">Reloaded</span> <b data-roundtrip-count>—</b> <span data-zh="个张量">tensors</span></span></div>
+          <pre data-raw-output>—</pre>
+        </div>
+      </div>
+    </div>
+</section>
+
+<section class="block wrap" id="cast">
+  <div class="block-rule"><b data-zh="02 / 树脂切片与磁芯阵列">02 / Cast slices &amp; core plane</b><span data-zh="与上方结果同步">in sync with the result above</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="切片与磁环，<em>跟着结果重铸。</em>">Slices and rings, <em>recast on every result.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="左侧每片树脂切片对应一个解析出的张量视图，宽度随字节数变化；右侧磁芯阵列用 14 枚磁环铺满数据区，按每个张量的真实字节跨度点亮。悬停或点击任意一行，两处视图与结果表会同时高亮同一张量。">Each resin slab on the left is one parsed tensor view, its width tracking its byte size. The core plane on the right lays 14 rings across the payload and lights them from each tensor's real byte span. Hover or click any row and both views plus the result table pick out the same tensor.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="visual-grid">
+    <div class="glass live-stage">
+      <div class="panel-head"><b data-zh="树脂切片">Cast slices</b><span>SafeTensors::deserialize</span></div>
+      <div class="live-slabs" data-live-slabs><div class="slab slab-empty"><span class="tag">Casting slabs…</span></div></div>
+      <div class="live-stage-foot"><span data-zh="由解析结果实时生成">generated from the parsed result</span><span data-zh="悬停高亮同一张量">hover to trace one tensor</span></div>
+    </div>
+    <div class="core-board">
+      <div class="core-head"><b>SPECTRAL CORE PLANE · LIVE</b><span data-zh="真实字节跨度点亮磁环">rings lit from real byte spans</span></div>
+      <div class="core-rows" data-core-plane="live"><div class="core-empty">Loading spans…</div></div>
+      <div class="core-caption"><span data-zh="14 枚磁环跨越整个数据区">14 rings across the payload</span><span data-zh="有效区段以棱镜光谱点亮">active spans light in prism spectrum</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="shards">
+  <div class="block-rule"><b data-zh="03 / 棱镜分流">03 / Prism split</b><span data-zh="分片清单路由">shard manifest routing</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="一束光进，<em>多个分片出。</em>">One beam in, <em>many shards out.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="粘贴分片清单并探测任意张量名称。下面的结果由 <code>ShardIndex::parse</code>、<code>shard_of</code> 与 <code>shards</code> 实时计算：列出分片、统计每个分片承载的张量数，并把单个名称解析到分片文件。">Paste a shard manifest and probe any tensor name. The result is computed live by <code>ShardIndex::parse</code>, <code>shard_of</code> and <code>shards</code>: it lists the shards, counts the tensors carried by each, and resolves one name to its shard file.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="shards-grid">
+    <div class="glass">
+      <div class="panel-head"><b data-zh="分片清单">Manifest</b><span>model.safetensors.index.json</span></div>
+      <div class="panel-pad">
+        <label class="field"><span class="cap" data-zh="分片索引 JSON">Shard index JSON</span><textarea data-manifest spellcheck="false" aria-label="Shard index JSON"></textarea></label>
+        <div class="query-line">
+          <label class="field"><span class="cap"><span data-zh="探测张量">Probe tensor</span> <em>shard_of(name)</em></span><input type="text" data-query placeholder="model.norm.weight" data-zh-placeholder="model.norm.weight" aria-label="Tensor name to resolve"></label>
+          <button type="button" class="btn-main" data-run="index" data-zh="探测">Probe</button>
+        </div>
+        <div data-query-result aria-live="polite">type a tensor name</div>
+        <div data-shard-error></div>
+      </div>
+    </div>
+    <div class="glass" data-shard-result>
+      <div class="panel-head"><b data-zh="分流光谱">Split spectrum</b><span>ShardIndex::parse</span></div>
+      <div class="shard-stats">
+        <div><b data-shard-count>—</b><span data-zh="分片">Shards</span></div>
+        <div><b data-shard-tensor-count>—</b><span data-zh="映射张量">Tensors mapped</span></div>
+        <div><b data-shard-total>—</b><span>total_size</span></div>
+      </div>
+      <div data-shard-list></div>
+      <div class="shard-header"><span data-zh="张量名称">TENSOR NAME</span><span data-zh="分片文件">SHARD FILE</span></div>
+      <div data-shard-entries></div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="dtypes">
+  <div class="block-rule"><b data-zh="04 / 类型光谱">04 / DType spectrum</b><span data-zh="由 DType::code 与 byte_size 实时生成">read live from DType::code and byte_size</span></div>
+  <div class="dtype-wrap">
+    <div>
+      <div data-dtype-grid></div>
+    </div>
+    <aside class="dtype-note">
+      <div class="num"><span data-dtype-count>15</span></div>
+      <div class="cap" data-zh="官方标量类型">official scalar codes</div>
+      <p data-zh-html="每块玻璃砖显示一个 <code>DType::code</code> 代码与 <code>DType::byte_size</code> 的元素宽度。">Every glass tile shows one <code>DType::code</code> value and its element width from <code>DType::byte_size</code>.</p>
+      <p data-zh-html="形状元素数乘以宽度必须等于头部的 <code>data_offsets</code> 跨度；任何偏差或溢出都会在返回零拷贝视图之前被拒绝。">Shape element count times width must equal the <code>data_offsets</code> span; any drift or overflow is refused before a zero-copy view exists.</p>
+    </aside>
+  </div>
+  <div class="next-links">
+    <a class="pill-btn light" href="guide.html" data-zh="阅读递进指南 →">Read the guide →</a>
+    <a class="pill-btn light" href="api.html" data-zh="查看 API 参考 →">Browse the API reference →</a>
+    <a class="pill-btn light" href="https://github.com/moonbitstack/moonsft">GitHub ↗</a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div>
+      <div class="foot-links">
+        <a href="index.html" data-zh="主页">Homepage</a>
+        <a href="guide.html" data-zh="指南">Guide</a>
+        <a href="api.html" data-zh="API 参考">API reference</a>
+        <a href="showcase.html" data-zh="展示页">Showcase</a>
+        <a href="https://github.com/moonbitstack/moonsft">GitHub repository</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonsft">mooncakes</a>
+      </div>
+      <div class="foot-legal">Apache-2.0 · moonsft for MoonBit · <span data-zh="零拷贝 Safetensors 容器与分片索引">zero-copy Safetensors container and shard index</span></div>
+    </div>
+    <div class="foot-brand">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+      <span data-zh="一次铸成，透光读取。">Cast once. Refract forever.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+<script type="module" src="assets/js/demo.js"></script>
+</body>
+</html>

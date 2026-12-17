@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>moonsft — Zero-copy Safetensors codec for MoonBit</title>
+<meta name="description" content="moonsft reads and writes Safetensors containers and shard index manifests in MoonBit with zero-copy BytesView tensor slices.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10' y1='55' x2='55' y2='9' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232ec5f4'/%3E%3Cstop offset='.36' stop-color='%238b7bf7'/%3E%3Cstop offset='.68' stop-color='%23ff8fb7'/%3E%3Cstop offset='1' stop-color='%23ffb18c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6' stroke='url(%23g)' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<script>
+(function(){try{var r=document.documentElement,s=sessionStorage,g=function(k){try{return s.getItem(k)}catch(e){return null}},c=g('moonsft.theme')||'system',tz=g('moonsft.tz')||'',dark=false;if(c==='dark')dark=true;else if(c==='light')dark=false;else if(c==='scheduled'){var h;try{var p=new Intl.DateTimeFormat('en-US',{timeZone:tz||undefined,hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());h=+((p.filter(function(x){return x.type==='hour'})[0]||{}).value||0)}catch(e){h=new Date().getHours()}dark=!(h>=7&&h<19)}else dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',c);r.style.colorScheme=dark?'dark':'light';var l=g('moonsft.lang'),zh=l==='zh'||(!l&&((navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().indexOf('zh')===0));r.setAttribute('lang',zh?'zh-CN':'en');}catch(e){r.setAttribute('data-theme','light')}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html" aria-label="moonsft home">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sft-nav" x1="10" y1="55" x2="55" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2ec5f4"/><stop offset=".36" stop-color="#8b7bf7"/><stop offset=".68" stop-color="#ff8fb7"/><stop offset="1" stop-color="#ffb18c"/>
+    </linearGradient>
+  </defs>
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="url(#sft-nav)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 43.3C14.4 27.2 25.7 18.4 36.9 20.6C48 22.9 49.1 35 40 38.2C29.4 41.9 18.4 37.3 19.4 29.1C20.3 21.6 35.4 16.2 46.7 27.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+      <span class="word">moonsft</span>
+      <span class="sub" data-zh="Safetensors · MoonBit">Safetensors · MoonBit</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-nav="home" data-zh="主页" aria-current="page">Home</a>
+      <a href="guide.html" data-nav="guide" data-zh="指南">Guide</a>
+      <a href="api.html" data-nav="api" data-zh="API">API</a>
+      <a href="showcase.html" data-nav="showcase" data-zh="展示">Showcase</a>
+      <a class="gh" href="https://github.com/moonbitstack/moonsft" title="GitHub repository" aria-label="GitHub repository" data-zh-title="GitHub 仓库"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.42.36.79 1.08.79 2.18v3.23c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+    </nav>
+    <div class="header-tools">
+      <div class="theme-wrap">
+        <button type="button" class="glass-chip" data-theme-trigger aria-expanded="false" aria-controls="theme-drawer" aria-label="Theme: System">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          <span data-theme-current>System</span>
+        </button>
+        <div class="theme-drawer" id="theme-drawer" data-theme-drawer hidden>
+          <p class="drawer-title" data-zh="显示主题">Display theme</p>
+          <div class="theme-options" role="group" aria-label="Theme">
+            <button type="button" class="theme-opt" data-theme-opt="system"><b data-zh="跟随系统">System</b><span data-zh="跟随设备外观">Follow device</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="light"><b data-zh="浅色">Light</b><span data-zh="明亮纸面">Bright paper</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="dark"><b data-zh="深色">Dark</b><span data-zh="深墨展柜">Ink gallery</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="scheduled"><b data-zh="定时 07–19">Scheduled</b><span data-zh="07:00–19:00 浅色">07:00–19:00 light</span></button>
+          </div>
+          <div class="tz-block">
+            <label for="tz-input" data-zh="定时模式的 IANA 时区">IANA time zone for scheduled mode</label>
+            <input id="tz-input" type="text" data-tz-input spellcheck="false" autocomplete="off" placeholder="Asia/Shanghai" aria-label="IANA time zone">
+            <p class="tz-status" data-tz-status role="status"></p>
+          </div>
+          <p class="drawer-note" data-zh="首次访问跟随系统浅色或深色；手动选择保存在本次会话。定时模式在所选时区 07:00–19:00 使用浅色主题。">First visit follows the system light or dark preference; manual choices last for this session. Scheduled mode is light from 07:00 to 19:00 in the chosen zone.</p>
+        </div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <span class="eyebrow" data-zh="面向 MoonBit 的零拷贝 Safetensors 编解码库">Zero-copy Safetensors codec for MoonBit</span>
+      <h1 data-zh-html="每个权重，<br><em class=&quot;grad-text&quot;>在光里完整无缺。</em>">Every weight,<br><em class="grad-text">intact in the light.</em></h1>
+      <p class="lead" data-zh-html="<b>moonsft</b> 把 Safetensors 容器完整拓开而不弯折任何一位：8 字节长度、JSON 头部与连续张量字节，以 <b>零拷贝 BytesView 切片</b>交还给你；它也读取把分片模型绑在一起的分片清单。"><b>moonsft</b> lifts a Safetensors container apart without bending it: an 8-byte length, a JSON header, and contiguous tensor bytes, returned as <b>zero-copy BytesView slices</b>. It also reads the shard manifest that holds a split model together.</p>
+      <div class="hero-actions">
+        <a class="pill-btn" href="showcase.html"><span data-zh="进入光学实验台">Enter the optical bench</span> <span aria-hidden="true">→</span></a>
+        <a class="pill-btn light" href="#refraction" data-zh="工作原理">How it works</a>
+        <a class="pill-btn light" href="https://github.com/moonbitstack/moonsft">GitHub ↗</a>
+      </div>
+      <div class="facts">
+        <div><b>15</b><span data-zh="标量类型">Scalar dtypes</span></div>
+        <div><b>8 B</b><span data-zh="长度前缀">Length prefix</span></div>
+        <div><b>0</b><span data-zh="张量拷贝">Tensor copies</span></div>
+        <div><b>4</b><span data-zh="构建目标">Build targets</span></div>
+      </div>
+    </div>
+    <div class="prism-stage" data-prism>
+      <div class="prism-halo" aria-hidden="true"></div>
+      <div class="beam" aria-hidden="true"></div>
+      <div class="light-control"><span data-zh="光照">Light</span><input type="range" min="0" max="100" value="38" data-lux aria-label="Light angle"></div>
+      <div class="slab-stack" role="group" aria-label="Four translucent resin slabs representing the four tensors of the model sample">
+        <div class="slab s1" data-tensor="lm_head.weight" tabindex="0"><span class="tag">lm_head.weight<small>I8 · [2×2] · 4 B</small></span><span class="dt">I8</span><span class="span">0…4</span></div>
+        <div class="slab s2" data-tensor="model.norm.weight" tabindex="0"><span class="tag">model.norm.weight<small>BF16 · [4] · 8 B</small></span><span class="dt">BF16</span><span class="span">4…12</span></div>
+        <div class="slab s3" data-tensor="model.embed_tokens.weight" tabindex="0"><span class="tag">model.embed_tokens.weight<small>F32 · [2×3] · 24 B</small></span><span class="dt">F32</span><span class="span">12…36</span></div>
+        <div class="slab s4" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0"><span class="tag">model.layers.0.mlp.up_proj.weight<small>F16 · [4×2] · 16 B</small></span><span class="dt">F16</span><span class="span">36…52</span></div>
+      </div>
+      <div class="prism-caption"><span class="lens"></span><span data-zh="四片树脂切片 · 由 @moonsft.serialize 铸出">Four cast slabs · serialized by @moonsft.serialize</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="refraction">
+  <div class="block-rule"><b data-zh="01 / 折射">01 / Refraction</b><span data-zh="库做了什么">what the library does</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="一个可以<em>一眼看透</em>的容器。">A container you can <em>see through.</em></h2>
+    <div class="notes">
+      <article class="note">
+        <span class="idx">01</span>
+        <div>
+          <h3 data-zh="不复制地解码">Decode without copying</h3>
+          <p data-zh-html="<code>SafeTensors::deserialize</code> 校验小端头长、严格 JSON、dtype 代码、形状与偏移跨度；每个张量以 <code>TensorView</code> 返回，其 <code>data</code> 是指向你缓冲区的 <code>BytesView</code>。"><code>SafeTensors::deserialize</code> validates the little-endian header length, strict JSON, dtype codes, shapes and offset spans. Each tensor comes back as a <code>TensorView</code> whose <code>data</code> is a <code>BytesView</code> into your buffer.</p>
+        </div>
+      </article>
+      <article class="note">
+        <span class="idx">02</span>
+        <div>
+          <h3 data-zh="以唯一规范顺序写回">Write in one canonical order</h3>
+          <p data-zh-html="<code>serialize</code> 按确定性键序排列张量，用空格把头部长到 8 字节边界，再把载荷首尾相接，因此相同输入总是写出相同容器。"><code>serialize</code> sorts names into a deterministic order, pads the header with spaces to an 8-byte boundary and lays tensor bytes end to end, so equal inputs always produce equal containers.</p>
+        </div>
+      </article>
+      <article class="note">
+        <span class="idx">03</span>
+        <div>
+          <h3 data-zh="拆分而不丢失线索">Split without losing the thread</h3>
+          <p data-zh-html="<code>ShardIndex::parse</code> 读取 <code>model.safetensors.index.json</code>；用 <code>shard_of(name)</code> 查询单个张量所在分片，或用 <code>shards()</code> 取得去重排序后的分片列表。"><code>ShardIndex::parse</code> reads <code>model.safetensors.index.json</code>. Ask <code>shard_of(name)</code> for one tensor, or <code>shards()</code> for the sorted, deduplicated shard list.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block wrap" id="blueprint">
+  <div class="block-rule"><b data-zh="02 / 纵向剖面">02 / Longitudinal section</b><span data-zh="蓝图线条与玻璃材质同构">blueprint lines under glass</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="一个容器，<em>逐段剖开。</em>">A container, <em>drawn in section.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="蓝色的工程尺寸线如今刻在树脂玻璃板上：8 字节小端长度、补到 8 字节倍数的 JSON 头部，以及 0 到 52 字节的连续张量区，每一段都对应上方的一片切片。把指针停在任意区段上，三处视图会同时高亮同一张量。">The blueprint dimension lines are etched into the resin panel now: an 8-byte little-endian prefix, a JSON header padded to a multiple of 8, and contiguous tensor bytes from 0 to 52. Hover or focus any segment and every lens on this page picks out the same tensor.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="figure-board">
+    <div class="figure-head"><b>FIG. 1 — SAFETENSORS CONTAINER / LONGITUDINAL SECTION</b><span data-zh="8 B 前缀 · JSON 头部 · 连续张量字节">8 B prefix · JSON header · contiguous tensor bytes</span></div>
+    <div class="scroll-area blueprint-scroll">
+        <svg class="blueprint-svg" viewBox="0 0 1140 306" role="img" aria-label="Longitudinal section of a Safetensors container: an 8-byte little-endian length, a JSON header padded to an 8-byte boundary, and contiguous tensor bytes from 0 to 52.">
+          <defs>
+            <pattern id="bp-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--draw-dim)" stroke-width=".8" opacity=".55"/>
+            </pattern>
+          </defs>
+          <!-- datum line -->
+          <line x1="40" y1="176" x2="1100" y2="176" stroke="var(--draw-dim)" stroke-width=".5" stroke-dasharray="14 4 2 4" opacity=".5"/>
+          <!-- prefix -->
+          <rect class="box" x="64" y="128.0" width="86" height="94.0"/>
+          <rect x="64" y="128.0" width="86" height="94.0" fill="url(#bp-hatch)" opacity=".55"/>
+          <!-- header -->
+          <rect class="head" x="150" y="128.0" width="360" height="94.0"/>
+          <rect x="150" y="128.0" width="360" height="94.0" fill="url(#bp-hatch)" opacity=".32"/>
+          <g class="tick">
+            <line x1="172" y1="136.0" x2="172" y2="214.0"/><line x1="190" y1="136.0" x2="190" y2="200.0"/>
+            <line x1="208" y1="136.0" x2="208" y2="210.0"/><line x1="226" y1="136.0" x2="226" y2="194.0"/>
+            <line x1="244" y1="136.0" x2="244" y2="214.0"/><line x1="262" y1="136.0" x2="262" y2="204.0"/>
+            <line x1="280" y1="136.0" x2="280" y2="192.0"/><line x1="298" y1="136.0" x2="298" y2="212.0"/>
+            <line x1="316" y1="136.0" x2="316" y2="200.0"/><line x1="334" y1="136.0" x2="334" y2="208.0"/>
+          </g>
+          <!-- data -->
+          <rect class="data" x="510" y="128.0" width="566" height="94.0"/>
+          <rect class="seg" data-tensor="lm_head.weight" tabindex="0" role="button" aria-label="lm_head.weight bytes 0 to 4" x="510.0" y="128.0" width="43.5" height="94.0"><title>lm_head.weight · 0…4</title></rect>
+          <rect class="seg" data-tensor="model.norm.weight" tabindex="0" role="button" aria-label="model.norm.weight bytes 4 to 12" x="553.5" y="128.0" width="87.1" height="94.0"><title>model.norm.weight · 4…12</title></rect>
+          <rect class="seg" data-tensor="model.embed_tokens.weight" tabindex="0" role="button" aria-label="model.embed_tokens.weight bytes 12 to 36" x="640.6" y="128.0" width="261.2" height="94.0"><title>model.embed_tokens.weight · 12…36</title></rect>
+          <rect class="seg" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0" role="button" aria-label="model.layers.0.mlp.up_proj.weight bytes 36 to 52" x="901.8" y="128.0" width="174.2" height="94.0"><title>model.layers.0.mlp.up_proj.weight · 36…52</title></rect>
+          <!-- labels above -->
+          <text class="lbl" x="107" y="102" text-anchor="middle">8 B</text>
+          <text class="tiny" x="107" y="116" text-anchor="middle">uint64 · little-endian</text>
+          <text class="lbl" x="330" y="102" text-anchor="middle">JSON HEADER · N BYTES</text>
+          <text class="tiny" x="330" y="116" text-anchor="middle">space-padded to a multiple of 8</text>
+          <text class="lbl" x="793" y="102" text-anchor="middle">CONTIGUOUS TENSOR BYTES · 0 … 52</text>
+          <text class="tiny" x="793" y="116" text-anchor="middle">zero-copy BytesView slices referenced by data_offsets</text>
+          <!-- callouts -->
+          <line class="ext" x1="531.5" y1="128.0" x2="531.5" y2="52"/>
+          <text class="lbl" x="531.5" y="44" text-anchor="middle">lm_head.weight · 0…4</text>
+          <line class="ext" x1="597.1" y1="128.0" x2="597.1" y2="82"/>
+          <text class="lbl" x="597.1" y="74" text-anchor="middle">model.norm.weight · 4…12</text>
+          <line class="ext" x1="771.2" y1="128.0" x2="771.2" y2="52"/>
+          <text class="lbl" x="771.2" y="44" text-anchor="middle">embed_tokens.weight · 12…36</text>
+          <line class="ext" x1="988.9" y1="128.0" x2="988.9" y2="82"/>
+          <text class="lbl" x="988.9" y="74" text-anchor="middle">up_proj.weight · 36…52</text>
+          <!-- dimension lines -->
+          <g class="dim">
+            <line x1="64" y1="222.0" x2="64" y2="266"/><line x1="150" y1="222.0" x2="150" y2="266"/>
+            <line x1="510" y1="222.0" x2="510" y2="266"/><line x1="1076" y1="222.0" x2="1076" y2="266"/>
+            <line x1="70" y1="256" x2="144" y2="256"/><line x1="156" y1="256" x2="504" y2="256"/>
+            <line x1="516" y1="256" x2="1070" y2="256"/>
+          </g>
+          <path class="arrow" d="M64 256l7 -3.2v6.4zM150 256l-7 -3.2v6.4zM150 256l7 -3.2v6.4zM510 256l-7 -3.2v6.4zM510 256l7 -3.2v6.4zM1076 256l-7 -3.2v6.4z"/>
+          <text x="107" y="280" text-anchor="middle">LEN</text>
+          <text x="330" y="280" text-anchor="middle">HEADER[0..N]</text>
+          <text x="793" y="280" text-anchor="middle">DATA[N..N+M]</text>
+          <text class="tiny" x="1076" y="298" text-anchor="end">SAMPLE MODEL · 52 BYTES</text>
+          <text class="tiny" x="42" y="176" text-anchor="middle" transform="rotate(-90 42 176)">OFFSET 0</text>
+        </svg>
+      </div>
+    <div class="figure-caption"><span data-zh="样本：model · 4 个张量 · 头部 384 B · 数据 52 B">Sample: model · 4 tensors · header 384 B · data 52 B</span><span data-zh="点击区段可固定高亮">Click a segment to pin the highlight</span></div>
+  </div>
+</section>
+
+<section class="block wrap" id="coreplane">
+  <div class="block-rule"><b data-zh="03 / 光谱磁芯阵列">03 / Spectral core plane</b><span data-zh="每个字节点亮自己的磁环">a ring for every byte span</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="每一行字节，<em>点亮自己的磁环。</em>">Every byte row <em>lights its own rings.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="磁芯存储器的阵列被浇铸进透明树脂：四行磁环对应四个张量的字节跨度，亮环以棱镜光谱标记区间。它们与上方树脂切片、蓝图剖面共用同一套 <code>data-tensor</code> 追踪，悬停或点击即可对照。">The ferrite core plane is cast inside clear resin: four rows of rings stand for the four tensor byte spans, and the lit rings carry the prism spectrum. They share the same tensor trace as the slabs and the blueprint, so hovering one shows the same tensor in all three lenses.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="core-board">
+    <div class="core-head"><b>FERRITE CORE PLANE · 4 × 52 BYTE FRAME</b><span data-zh="读出由编译后的库计算">spans read from the compiled library</span></div>
+    <div class="core-rows" data-core-plane="sample">
+      <div class="core-row" data-tensor="lm_head.weight" tabindex="0" role="button" aria-label="lm_head.weight: bytes 0 to 4">
+        <span class="core-name">lm_head.weight</span>
+        <span class="core-meta">I8 · [2×2]</span>
+        <span class="core-span">0…4 B</span>
+        <span class="core-cells" aria-hidden="true"><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span></span>
+      </div>
+      <div class="core-row" data-tensor="model.norm.weight" tabindex="0" role="button" aria-label="model.norm.weight: bytes 4 to 12">
+        <span class="core-name">model.norm.weight</span>
+        <span class="core-meta">BF16 · [4]</span>
+        <span class="core-span">4…12 B</span>
+        <span class="core-cells" aria-hidden="true"><span class="core" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span></span>
+      </div>
+      <div class="core-row" data-tensor="model.embed_tokens.weight" tabindex="0" role="button" aria-label="model.embed_tokens.weight: bytes 12 to 36">
+        <span class="core-name">model.embed_tokens.weight</span>
+        <span class="core-meta">F32 · [2×3]</span>
+        <span class="core-span">12…36 B</span>
+        <span class="core-cells" aria-hidden="true"><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span></span>
+      </div>
+      <div class="core-row" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0" role="button" aria-label="model.layers.0.mlp.up_proj.weight: bytes 36 to 52">
+        <span class="core-name">model.layers.0.mlp.up_proj.weight</span>
+        <span class="core-meta">F16 · [4×2]</span>
+        <span class="core-span">36…52 B</span>
+        <span class="core-cells" aria-hidden="true"><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span><span class="core on" aria-hidden="true"></span></span>
+      </div>
+    </div>
+    <div class="core-caption"><span data-zh="由 @moonsft.serialize 穿线">Threaded by @moonsft.serialize</span><span data-zh="头部 384 B · 数据 52 B · 4 个张量">Header 384 B · Data 52 B · 4 tensors</span></div>
+  </div>
+</section>
+
+<section class="block wrap" id="bench">
+  <div class="block-rule"><b data-zh="04 / 光学实验台">04 / Optical bench</b><span data-zh="浏览器内实编的 MoonBit">compiled MoonBit in your browser</span></div>
+  <div class="editorial">
+    <h2 data-zh-html="把头部<em>举到光下。</em>">Hold a header up <em>to the light.</em></h2>
+    <div class="notes">
+      <article class="note" style="border-bottom:none">
+        <span class="idx">→</span>
+        <div>
+          <p data-zh-html="编辑头部 JSON 与载荷十六进制，或选择一种畸形样本。下面的判定、字节跨度、dtype 与规范化重写，都由编译为 JavaScript 的 MoonBit 库现场算出；完整的分片路由与类型光谱在<a href=&quot;showcase.html&quot;>展示页</a>。">Edit the header JSON and payload hex, or choose a malformed specimen. Every verdict, byte span, dtype and canonical rewrite below is produced by the MoonBit library compiled to JavaScript; the full shard routing and dtype spectrum live on the <a href="showcase.html">showcase page</a>.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+  <div class="bench">
+      <div class="glass">
+        <div class="panel-head"><b data-zh="样本输入">Specimen input</b><span data-zh="头部 + 数据">header + payload</span></div>
+        <div class="panel-pad">
+          <div class="samples">
+            <button type="button" class="chip-btn" data-sample="model" data-zh="模型样本">model sample</button>
+            <button type="button" class="chip-btn" data-sample="micro" data-zh="极简样本">micro sample</button>
+          </div>
+          <div class="samples" aria-label="Malformed specimens" style="margin-bottom:18px">
+            <button type="button" class="chip-btn" data-case="overlap" data-zh="偏移重叠">overlap</button>
+            <button type="button" class="chip-btn" data-case="gap" data-zh="空洞">gap</button>
+            <button type="button" class="chip-btn" data-case="trailing" data-zh="尾部多余">trailing</button>
+            <button type="button" class="chip-btn" data-case="bad-dtype" data-zh="未知 dtype">bad dtype</button>
+            <button type="button" class="chip-btn" data-case="overflow" data-zh="形状溢出">overflow</button>
+            <button type="button" class="chip-btn" data-case="bad-meta" data-zh="元数据非字符串">bad meta</button>
+            <button type="button" class="chip-btn" data-case="mismatch" data-zh="跨度不匹配">mismatch</button>
+          </div>
+          <label class="field"><span class="cap"><span data-zh="头部 JSON">Header JSON</span><em data-zh="UTF-8">UTF-8</em></span><textarea data-header spellcheck="false" aria-label="Safetensors header JSON"></textarea></label>
+          <label class="field"><span class="cap"><span data-zh="张量载荷">Tensor payload</span><em data-zh="十六进制字节">hex bytes</em></span><textarea data-payload spellcheck="false" aria-label="Tensor payload hex"></textarea></label>
+          <label class="checkline"><input type="checkbox" data-pad checked> <span data-zh="把头部补齐到 8 字节边界">Pad header to an 8-byte boundary</span></label><br>
+          <button type="button" class="btn-main" data-run="build"><span data-zh="反序列化">Deserialize</span> <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="glass">
+        <div class="panel-head"><b data-zh="折射后的视图">Refracted view</b><span>SafeTensors::deserialize</span></div>
+        <div class="verdict is-ok" data-result-status><span class="verdict-dot" aria-hidden="true"></span><strong>ACCEPTED</strong><span class="verdict-msg">Valid Safetensors container · 4 tensors</span></div>
+        <div class="stats">
+          <div><b data-stat="header_len">—</b><span data-zh="头部长度">Header length</span></div>
+          <div><b data-stat="header_aligned">—</b><span data-zh="对齐">Alignment</span></div>
+          <div><b data-stat="data_len">—</b><span data-zh="载荷">Payload</span></div>
+          <div><b data-stat="tensor_count">—</b><span data-zh="张量">Tensors</span></div>
+        </div>
+        <div class="metas" data-metadata></div>
+        <div class="tensor-header"><span data-zh="张量">TENSOR</span><span data-zh="类型">DTYPE</span><span data-zh="形状">SHAPE</span><span data-zh="字节">BYTES</span><span data-zh="跨度">SPAN</span><span data-zh="预览">PREVIEW</span></div>
+        <div data-tensors></div>
+        <div class="rt">
+          <div class="rt-head">
+            <span data-roundtrip-state>not run</span>
+            <button type="button" class="btn-sm" data-run="roundtrip"><span data-zh="序列化 → 再解析">serialize → parse</span></button>
+          </div>
+          <div class="rt-facts"><span><span data-zh="规范头部">Canonical header</span> <b data-roundtrip-header>—</b></span><span><span data-zh="重新载入">Reloaded</span> <b data-roundtrip-count>—</b> <span data-zh="个张量">tensors</span></span></div>
+          <pre data-raw-output>—</pre>
+        </div>
+      </div>
+    </div>
+  <div class="next-links">
+    <a class="pill-btn light" href="guide.html" data-zh="阅读递进指南 →">Read the guide →</a>
+    <a class="pill-btn light" href="api.html" data-zh="查看 API 参考 →">Browse the API reference →</a>
+    <a class="pill-btn light" href="showcase.html" data-zh="打开完整展示页 →">Open the full showcase →</a>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div>
+      <div class="foot-links">
+        <a href="index.html" data-zh="主页">Homepage</a>
+        <a href="guide.html" data-zh="指南">Guide</a>
+        <a href="api.html" data-zh="API 参考">API reference</a>
+        <a href="showcase.html" data-zh="展示页">Showcase</a>
+        <a href="https://github.com/moonbitstack/moonsft">GitHub repository</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonsft">mooncakes</a>
+      </div>
+      <div class="foot-legal">Apache-2.0 · moonsft for MoonBit · <span data-zh="零拷贝 Safetensors 容器与分片索引">zero-copy Safetensors container and shard index</span></div>
+    </div>
+    <div class="foot-brand">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+      <span data-zh="一次铸成，透光读取。">Cast once. Refract forever.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+<script type="module" src="assets/js/demo.js"></script>
+</body>
+</html>

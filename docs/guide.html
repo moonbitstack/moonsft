@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide — moonsft</title>
+<meta name="description" content="A progressive guide to reading, validating, writing and routing Safetensors containers with moonsft in MoonBit.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='10' y1='55' x2='55' y2='9' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0' stop-color='%232ec5f4'/%3E%3Cstop offset='.36' stop-color='%238b7bf7'/%3E%3Cstop offset='.68' stop-color='%23ff8fb7'/%3E%3Cstop offset='1' stop-color='%23ffb18c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6' stroke='url(%23g)' stroke-width='5.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<script>
+(function(){try{var r=document.documentElement,s=sessionStorage,g=function(k){try{return s.getItem(k)}catch(e){return null}},c=g('moonsft.theme')||'system',tz=g('moonsft.tz')||'',dark=false;if(c==='dark')dark=true;else if(c==='light')dark=false;else if(c==='scheduled'){var h;try{var p=new Intl.DateTimeFormat('en-US',{timeZone:tz||undefined,hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date());h=+((p.filter(function(x){return x.type==='hour'})[0]||{}).value||0)}catch(e){h=new Date().getHours()}dark=!(h>=7&&h<19)}else dark=!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',c);r.style.colorScheme=dark?'dark':'light';var l=g('moonsft.lang'),zh=l==='zh'||(!l&&((navigator.languages&&navigator.languages[0]||navigator.language||'en').toLowerCase().indexOf('zh')===0));r.setAttribute('lang',zh?'zh-CN':'en');}catch(e){r.setAttribute('data-theme','light')}})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap top-inner">
+    <a class="brand" href="index.html" aria-label="moonsft home">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sft-nav" x1="10" y1="55" x2="55" y2="9" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2ec5f4"/><stop offset=".36" stop-color="#8b7bf7"/><stop offset=".68" stop-color="#ff8fb7"/><stop offset="1" stop-color="#ffb18c"/>
+    </linearGradient>
+  </defs>
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="url(#sft-nav)" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M14 43.3C14.4 27.2 25.7 18.4 36.9 20.6C48 22.9 49.1 35 40 38.2C29.4 41.9 18.4 37.3 19.4 29.1C20.3 21.6 35.4 16.2 46.7 27.5" stroke="#fff" stroke-opacity=".75" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+      <span class="word">moonsft</span>
+      <span class="sub" data-zh="Safetensors · MoonBit">Safetensors · MoonBit</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="index.html" data-nav="home" data-zh="主页">Home</a>
+      <a href="guide.html" data-nav="guide" data-zh="指南" aria-current="page">Guide</a>
+      <a href="api.html" data-nav="api" data-zh="API">API</a>
+      <a href="showcase.html" data-nav="showcase" data-zh="展示">Showcase</a>
+      <a class="gh" href="https://github.com/moonbitstack/moonsft" title="GitHub repository" aria-label="GitHub repository" data-zh-title="GitHub 仓库"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.34-1.3-1.7-1.3-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.04 1.79 2.73 1.27 3.4.97.1-.76.41-1.27.74-1.56-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.25 5.69.42.36.79 1.08.79 2.18v3.23c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+    </nav>
+    <div class="header-tools">
+      <div class="theme-wrap">
+        <button type="button" class="glass-chip" data-theme-trigger aria-expanded="false" aria-controls="theme-drawer" aria-label="Theme: System">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+          <span data-theme-current>System</span>
+        </button>
+        <div class="theme-drawer" id="theme-drawer" data-theme-drawer hidden>
+          <p class="drawer-title" data-zh="显示主题">Display theme</p>
+          <div class="theme-options" role="group" aria-label="Theme">
+            <button type="button" class="theme-opt" data-theme-opt="system"><b data-zh="跟随系统">System</b><span data-zh="跟随设备外观">Follow device</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="light"><b data-zh="浅色">Light</b><span data-zh="明亮纸面">Bright paper</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="dark"><b data-zh="深色">Dark</b><span data-zh="深墨展柜">Ink gallery</span></button>
+            <button type="button" class="theme-opt" data-theme-opt="scheduled"><b data-zh="定时 07–19">Scheduled</b><span data-zh="07:00–19:00 浅色">07:00–19:00 light</span></button>
+          </div>
+          <div class="tz-block">
+            <label for="tz-input" data-zh="定时模式的 IANA 时区">IANA time zone for scheduled mode</label>
+            <input id="tz-input" type="text" data-tz-input spellcheck="false" autocomplete="off" placeholder="Asia/Shanghai" aria-label="IANA time zone">
+            <p class="tz-status" data-tz-status role="status"></p>
+          </div>
+          <p class="drawer-note" data-zh="首次访问跟随系统浅色或深色；手动选择保存在本次会话。定时模式在所选时区 07:00–19:00 使用浅色主题。">First visit follows the system light or dark preference; manual choices last for this session. Scheduled mode is light from 07:00 to 19:00 in the chosen zone.</p>
+        </div>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="zh" aria-pressed="false">中文</button>
+      </div>
+    </div>
+  </div>
+</header>
+<main>
+<section class="page-intro wrap">
+  <span class="eyebrow" data-zh="递进式指南 · 每段代码真实编译并附实跑输出">Progressive guide · every block compiles and carries its real output</span>
+  <h1 data-zh-html="从第一个字节，<br><em class=&quot;grad-text&quot;>到分片清单。</em>">From first byte,<br><em class="grad-text">to sharded manifest.</em></h1>
+  <p class="lead" data-zh="沿着七个步骤把 moonsft 用一遍：安装并写出第一个容器，读取零拷贝视图，检查字节切片，规范化写回，查询类型表，拦截畸形输入，最后解析分片索引。">Seven steps walk through the whole library: install it and write a first container, read zero-copy views, inspect byte slices, write back canonically, query the dtype table, refuse malformed input, and parse a shard index.</p>
+</section>
+
+<div class="wrap docs-layout">
+  <aside class="toc" data-spy aria-label="Guide contents">
+    <div class="toc-title" data-zh="本页目录">On this page</div>
+    <a href="#install" data-zh="01 · 安装与导入">01 · Install and import</a>
+    <a href="#read" data-zh="02 · 读一个容器">02 · Read a container</a>
+    <a href="#views" data-zh="03 · 检查零拷贝视图">03 · Inspect views</a>
+    <a href="#write" data-zh="04 · 确定性写出">04 · Write canonically</a>
+    <a href="#dtypes" data-zh="05 · 类型目录">05 · DType catalogue</a>
+    <a href="#guards" data-zh="06 · 错误与上限">06 · Errors and limits</a>
+    <a href="#shards" data-zh="07 · 分片索引">07 · Shard index</a>
+    <a href="showcase.html" data-zh="在线实验台 →">Live optical bench →</a>
+    <a href="api.html" data-zh="API 参考 →">API reference →</a>
+  </aside>
+
+  <div class="content-col">
+    <section class="guide-sec" id="install">
+      <span class="sec-kicker" data-zh="步骤 01 · 安装与导入">Step 01 · Install and import</span>
+      <h2 data-zh-html="把库加进 <em>MoonBit 项目。</em>">Add the library to a MoonBit project.</h2>
+      <p data-zh="在模块根目录运行一条命令，然后把包名加入需要用到它的包的 moon.pkg。所有公开接口都在 moonbitstack/moonsft 这一个包里，没有需要额外安装的第三方依赖。">Run one command at the module root, then add the package to the moon.pkg of any package that uses it. Every public item lives in the single package moonbitstack/moonsft; there are no third-party dependencies to install.</p>
+      <div class="codecard">
+        <div class="code-head"><b>terminal</b><span>bash</span></div>
+        <pre data-lang="bash">moon add moonbitstack/moonsft</pre>
+      </div>
+      <div class="codecard">
+        <div class="code-head"><b>moon.pkg</b><span>configuration</span></div>
+        <pre data-lang="text">import ('moonbitstack/moonsft',)</pre>
+      </div>
+      <p data-zh="下面的每段代码都以这一条导入为前提；按顺序阅读时，后一段可以直接使用前一段定义的变量，把它们整段贴进同一个函数也能跑出相同结果。">Every block below assumes that import. Read in order, a later block can reuse variables from earlier ones; paste them into one function and they produce the same output.</p>
+    </section>
+
+    <section class="guide-sec" id="read">
+      <span class="sec-kicker" data-zh="步骤 02 · 读一个容器">Step 02 · Read a container</span>
+      <h2 data-zh-html="写出字节，<em>再零拷贝读回。</em>">Write bytes, then read them back without a copy.</h2>
+      <p data-zh-html="<code>serialize</code> 接收一个 (名称, TensorView) 数组和可选字符串元数据；<code>SafeTensors::deserialize</code> 校验并返回容器视图。这里写入一个 F32 张量，两个元素是 1.0 与 2.0。"><code>serialize</code> takes an array of (name, TensorView) pairs and optional string metadata; <code>SafeTensors::deserialize</code> validates the bytes and returns a container view. This block writes one F32 tensor whose two elements are 1.0 and 2.0.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let raw1 = @moonsft.serialize(
+  [
+    (
+      "weight",
+      {
+        dtype: @moonsft.DType::F32,
+        shape: [2],
+        data: b"\x00\x00\x80\x3f\x00\x00\x00\x40"[:],
+      },
+    ),
+  ],
+  metadata={ "format": "pt" },
+) catch {
+  _ =&gt; abort("serialize failed")
+}
+let parsed1 = @moonsft.SafeTensors::deserialize(raw1[:]) catch {
+  _ =&gt; abort("deserialize failed")
+}
+let view1 = parsed1.get("weight").unwrap()
+println(
+  "tensors=\{parsed1.length()} dtype=\{view1.dtype.code()} shape=\{view1.shape} bytes=\{view1.data.length()}",
+)</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>tensors=1 dtype=F32 shape=[2] bytes=8</pre>
+        </div>
+    </section>
+
+    <section class="guide-sec" id="views">
+      <span class="sec-kicker" data-zh="步骤 03 · 检查零拷贝视图">Step 03 · Inspect zero-copy views</span>
+      <h2 data-zh-html="元数据、名称与<em>原始字节切片。</em>">Metadata, names, and the raw <em>byte slice.</em></h2>
+      <p data-zh-html="解析后的 <code>SafeTensors</code> 提供 <code>metadata</code>、<code>names</code> 与 <code>get</code>。每个 <code>TensorView</code> 的 <code>data</code> 是 <code>BytesView</code> 切片，直接指向你传入的缓冲区，读取字节不会复制载荷。"><code>SafeTensors</code> exposes <code>metadata</code>, <code>names</code> and <code>get</code>. Each <code>TensorView</code> carries a <code>data</code> <code>BytesView</code> that points into the buffer you passed in; reading bytes copies no payload.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">println("metadata=\{parsed1.metadata.get("format")}")
+for name in parsed1.names {
+  println("view \{name}")
+}</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>metadata=Some(pt)
+view weight</pre>
+        </div>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let bytes1 : Array[Int] = []
+for i = 0; i &lt; view1.data.length(); i = i + 1 {
+  bytes1.push(view1.data[i].to_int())
+}
+println("bytes=\{bytes1}")</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>bytes=[0, 0, 128, 63, 0, 0, 0, 64]</pre>
+        </div>
+      <div class="note-box" data-zh-html="<b>零拷贝的边界：</b><code>TensorView::data</code> 的生命周期与原始 <code>Bytes</code> 缓冲区一致；需要跨缓冲区保留数据时，显式调用 <code>to_owned()</code>。"><b>The zero-copy boundary:</b> <code>TensorView::data</code> lives as long as the original <code>Bytes</code> buffer; call <code>to_owned()</code> explicitly when data must outlive that buffer.</div>
+    </section>
+
+    <section class="guide-sec" id="write">
+      <span class="sec-kicker" data-zh="步骤 04 · 确定性写出">Step 04 · Deterministic write-back</span>
+      <h2 data-zh-html="相同输入，<em>相同字节。</em>">Same input, <em>same bytes.</em></h2>
+      <p data-zh-html="写出时张量按确定性的排序顺序落盘，JSON 头部用空格补齐到 8 字节倍数，载荷首尾相接。重复名称、保留名 <code>__metadata__</code>、数据长度与形状不符或负维度都会被 <code>Refused</code> 拒绝。"><code>serialize</code> writes tensors in deterministic sorted order, pads the JSON header with spaces to a multiple of 8 bytes and lays payloads end to end. Duplicate names, the reserved name <code>__metadata__</code>, a data length that disagrees with shape, or a negative dimension are refused.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let raw2 = @moonsft.serialize(
+  [
+    ("b", { dtype: @moonsft.DType::I8, shape: [2], data: b"\xff\x02"[:] }),
+    ("a", { dtype: @moonsft.DType::U8, shape: [1], data: b"\x01"[:] }),
+  ],
+  metadata={ "format": "pt" },
+) catch {
+  _ =&gt; abort("serialize failed")
+}
+let parsed2 = @moonsft.SafeTensors::deserialize(raw2[:]) catch {
+  _ =&gt; abort("deserialize failed")
+}
+let payload_b2 = parsed2.get("b").unwrap().data.length()
+println(
+  "total=\{raw2.length()} order=\{parsed2.names} b_bytes=\{payload_b2}",
+)</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>total=147 order=[a, b] b_bytes=2</pre>
+        </div>
+    </section>
+
+    <section class="guide-sec" id="dtypes">
+      <span class="sec-kicker" data-zh="步骤 05 · 类型目录">Step 05 · DType catalogue</span>
+      <h2 data-zh-html="十五种标量类型，<em>一个字节宽度表。</em>">Fifteen scalar types, <em>one width table.</em></h2>
+      <p data-zh-html="<code>DType::from_code</code> 解析官方 dtype 字符串，<code>DType::code</code> 取回官方代码，<code>DType::byte_size</code> 返回元素字节宽度（1 到 8）。未知代码返回 <code>None</code>。"><code>DType::from_code</code> parses an official dtype string, <code>DType::code</code> returns the official code, and <code>DType::byte_size</code> gives the element width from 1 to 8. Unknown codes return <code>None</code>.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let dt5 = @moonsft.DType::from_code("BF16")
+println("bf16=\{dt5.unwrap().code()} width=\{dt5.unwrap().byte_size()}")
+println(
+  "f32_width=\{@moonsft.DType::F32.byte_size()} unknown=\{@moonsft.DType::from_code("F128") is None}",
+)</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>bf16=BF16 width=2
+f32_width=4 unknown=true</pre>
+        </div>
+    </section>
+
+    <section class="guide-sec" id="guards">
+      <span class="sec-kicker" data-zh="步骤 06 · 错误与上限">Step 06 · Errors and limits</span>
+      <h2 data-zh-html="畸形头部，<em>明确拒绝。</em>">Malformed headers, <em>clearly refused.</em></h2>
+      <p data-zh-html="所有格式错误都归入 <code>SftError</code>：<code>Refused</code> 指出具体违反的检查，<code>Exceeded</code> 表示头部超过 <code>max_header_size</code>。下面第一段去掉载荷制造越界，第二段把上限压到 8 字节触发 <code>Exceeded</code>。">All format failures use <code>SftError</code>: <code>Refused</code> names the failed check and <code>Exceeded</code> reports a header above <code>max_header_size</code>. The first container drops its payload to force an out-of-bounds span; the second sets the limit to 8 bytes to trigger <code>Exceeded</code>.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let raw6 = b"\x35\x00\x00\x00\x00\x00\x00\x00{\"a\":{\"dtype\":\"U8\",\"shape\":[2],\"data_offsets\":[0,2]}}"
+let outcome6 = Ok(@moonsft.SafeTensors::deserialize(raw6[:])) catch {
+  e =&gt; Err(e)
+}
+match outcome6 {
+  Ok(_) =&gt; println("accepted")
+  Err(e) =&gt; println("refused: \{e}")
+}
+let outcome7 = Ok(
+  @moonsft.SafeTensors::deserialize(raw1[:], max_header_size=8),
+) catch {
+  e =&gt; Err(e)
+}
+match outcome7 {
+  Ok(_) =&gt; println("accepted")
+  Err(e) =&gt; println("limit: \{e}")
+}</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>refused: Refused(tensor a end 2 exceeds data buffer)
+limit: Exceeded(header size 96 exceeds limit 8)</pre>
+        </div>
+      <div class="note-box" data-zh-html="<b>会被拒绝的情况：</b>截断头部、空头部、非对象 JSON、非法 dtype、形状非整数或溢出、偏移非整数、区间倒置、重叠、空洞、尾部未引用字节、非字符串元数据。"><b>What gets refused:</b> truncated or empty headers, non-object JSON, unknown dtypes, non-integer or overflowing shapes, non-integer offsets, reversed intervals, overlaps, gaps, unreferenced trailing bytes, and non-string metadata.</div>
+    </section>
+
+    <section class="guide-sec" id="shards">
+      <span class="sec-kicker" data-zh="步骤 07 · 分片索引">Step 07 · Shard index</span>
+      <h2 data-zh-html="一个张量，<em>该去哪个分片？</em>">One tensor, <em>which shard?</em></h2>
+      <p data-zh-html="<code>ShardIndex::parse</code> 读取 HuggingFace 风格的 <code>model.safetensors.index.json</code>。它要求 <code>weight_map</code> 存在且值为字符串；可选 <code>metadata.total_size</code> 必须是整数。<code>shard_of(name)</code> 返回单个张量的分片文件名，<code>shards()</code> 返回去重并排序的分片列表。"><code>ShardIndex::parse</code> reads a HuggingFace-style <code>model.safetensors.index.json</code>. It requires a string-valued <code>weight_map</code>; an optional <code>metadata.total_size</code> must be an integer. <code>shard_of(name)</code> resolves one tensor to its shard file, and <code>shards()</code> returns the deduplicated sorted shard list.</p>
+      <div class="codecard">
+          <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
+          <pre data-lang="mbt">let manifest7 = "{\"metadata\":{\"total_size\":2048},\"weight_map\":{\"model.embed.weight\":\"model-00001-of-00002.safetensors\",\"lm_head.weight\":\"model-00002-of-00002.safetensors\",\"model.norm.weight\":\"model-00002-of-00002.safetensors\"}}"
+let index7 = @moonsft.ShardIndex::parse(manifest7) catch {
+  _ =&gt; abort("shard index failed")
+}
+println("total_size=\{index7.total_size} shards=\{index7.shards()}")
+let norm_shard7 = index7.shard_of("model.norm.weight")
+let missing_shard7 = index7.shard_of("missing.weight")
+println("norm_shard=\{norm_shard7} missing=\{missing_shard7}")</pre>
+        </div>
+      <div class="output-card">
+          <div class="out-head">Output · real run on the native target</div>
+          <pre>total_size=Some(2048) shards=[model-00001-of-00002.safetensors, model-00002-of-00002.safetensors]
+norm_shard=Some(model-00002-of-00002.safetensors) missing=None</pre>
+        </div>
+      <div class="next-links">
+        <a class="pill-btn" href="showcase.html" data-zh="在浏览器实验台里试试 →">Try it in the browser bench →</a>
+        <a class="pill-btn light" href="api.html" data-zh="完整 API 参考">Full API reference</a>
+        <a class="pill-btn light" href="https://github.com/moonbitstack/moonsft">GitHub ↗</a>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div>
+      <div class="foot-links">
+        <a href="index.html" data-zh="主页">Homepage</a>
+        <a href="guide.html" data-zh="指南">Guide</a>
+        <a href="api.html" data-zh="API 参考">API reference</a>
+        <a href="showcase.html" data-zh="展示页">Showcase</a>
+        <a href="https://github.com/moonbitstack/moonsft">GitHub repository</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moonsft">mooncakes</a>
+      </div>
+      <div class="foot-legal">Apache-2.0 · moonsft for MoonBit · <span data-zh="零拷贝 Safetensors 容器与分片索引">zero-copy Safetensors container and shard index</span></div>
+    </div>
+    <div class="foot-brand">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M11.5 44.5C11.5 25.5 24.5 15.8 37.2 18.4C50.8 21.2 52 36.4 40.9 40.5C28.4 45 15.8 39 17.2 29.1C18.6 19.6 35.6 13.2 48.7 26.6" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+      <span data-zh="一次铸成，透光读取。">Cast once. Refract forever.</span>
+    </div>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
