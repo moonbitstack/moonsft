@@ -1,16 +1,25 @@
 ///|
 /// A zero-copy view of a single tensor stored inside a Safetensors container.
 pub(all) struct TensorView {
+  /// Scalar element type of the tensor.
   dtype : DType
+  /// Dimensions in row-major order; an empty shape is a scalar.
   shape : Array[Int32]
+  /// Slice of the original container buffer, with no bytes copied.
   data : BytesView
 }
 
 ///|
 /// A parsed Safetensors container holding optional string metadata and named tensors.
+///
+/// Tensor data is exposed as zero-copy `TensorView` slices into the buffer that
+/// was passed to `SafeTensors::deserialize`.
 pub struct SafeTensors {
+  /// String entries from the optional `__metadata__` header object.
   metadata : Map[String, String]
+  /// Tensors by name, in ascending byte-offset order.
   tensors : Map[String, TensorView]
+  /// Tensor names in ascending byte-offset order.
   names : Array[String]
 }
 
@@ -30,7 +39,22 @@ pub fn SafeTensors::length(self : SafeTensors) -> Int32 {
 }
 
 ///|
-/// Look up a tensor by name.
+/// Look up a tensor by name, returning `None` when it is absent.
+///
+/// ```mbt nocheck
+/// let raw_lookup = @moonsft.serialize(
+///   [("w", { dtype: @moonsft.DType::U8, shape: [2], data: b"\x01\x02"[:] })],
+/// ) catch {
+///   _ => abort("serialize failed")
+/// }
+/// let parsed_lookup = @moonsft.SafeTensors::deserialize(raw_lookup[:]) catch {
+///   _ => abort("deserialize failed")
+/// }
+/// let found_view = parsed_lookup.get("w").unwrap()
+/// assert_eq(found_view.shape, [2])
+/// assert_eq(found_view.data.length(), 2)
+/// assert_eq(parsed_lookup.get("missing") is None, true)
+/// ```
 pub fn SafeTensors::get(self : SafeTensors, name : String) -> TensorView? {
   self.tensors.get(name)
 }
@@ -66,6 +90,27 @@ fn checked_byte_len(
 
 ///|
 /// Deserialize a Safetensors buffer into zero-copy `TensorView` slices.
+///
+/// The 8-byte little-endian header length, the strict JSON header, every dtype
+/// code and shape, and every `data_offsets` span are checked. Header ranges
+/// must be contiguous from zero to the end of the payload, with no overlap,
+/// gaps, truncation, or unreferenced trailing bytes. A header larger than
+/// `max_header_size` raises `Exceeded`; every other format violation raises
+/// `Refused`.
+///
+/// ```mbt nocheck
+/// let raw_read = @moonsft.serialize(
+///   [("w", { dtype: @moonsft.DType::F32, shape: [1], data: b"\x00\x00\x80\x3f"[:] })],
+///   metadata={ "format": "pt" },
+/// ) catch {
+///   _ => abort("serialize failed")
+/// }
+/// let parsed_read = @moonsft.SafeTensors::deserialize(raw_read[:]) catch {
+///   _ => abort("deserialize failed")
+/// }
+/// assert_eq(parsed_read.length(), 1)
+/// assert_eq(parsed_read.metadata.get("format"), Some("pt"))
+/// ```
 pub fn SafeTensors::deserialize(
   bytes : BytesView,
   max_header_size~ : Int32 = 100_000_000,
@@ -207,7 +252,29 @@ pub fn SafeTensors::deserialize(
 }
 
 ///|
-/// Serialize named tensors and optional string metadata into deterministic 8-byte aligned Safetensors bytes.
+/// Serialize named tensors and optional string metadata into deterministic
+/// 8-byte aligned Safetensors bytes.
+///
+/// Tensor entries are written in deterministic sorted name order, the JSON header is
+/// padded with spaces to a multiple of 8 bytes, and payloads are laid out back
+/// to back. Tensor data length must match shape times element width, duplicate
+/// names are refused, and `__metadata__` is reserved for metadata.
+///
+/// ```mbt nocheck
+/// let raw_write = @moonsft.serialize(
+///   [
+///     ("a", { dtype: @moonsft.DType::U8, shape: [1], data: b"\x01"[:] }),
+///     ("b", { dtype: @moonsft.DType::I8, shape: [2], data: b"\x02\x03"[:] }),
+///   ],
+/// ) catch {
+///   _ => abort("serialize failed")
+/// }
+/// let parsed_write = @moonsft.SafeTensors::deserialize(raw_write[:]) catch {
+///   _ => abort("deserialize failed")
+/// }
+/// assert_eq(parsed_write.names, ["a", "b"])
+/// assert_eq(parsed_write.get("b").unwrap().data.length(), 2)
+/// ```
 pub fn serialize(
   tensors : Array[(String, TensorView)],
   metadata~ : Map[String, String] = Map([]),

@@ -1,8 +1,13 @@
 ///|
 /// Errors raised when reading or writing a Safetensors container or shard index.
+///
+/// `Refused` reports malformed input with the reason that failed; `Exceeded`
+/// reports a size limit such as `max_header_size`.
 #derive(Eq, @debug.Debug)
 pub(all) suberror SftError {
+  /// Input violates the format and the message names the failed check.
   Refused(String)
+  /// Input asks for a size beyond a configured limit.
   Exceeded(String)
 }
 
