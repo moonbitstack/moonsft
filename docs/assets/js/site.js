@@ -167,6 +167,8 @@
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
     updateThemeControls();
+    var lux = document.querySelector("[data-lux]");
+    if (lux) lux.dispatchEvent(new Event("input"));
     if (typeof window.moonsftAfterLang === "function") window.moonsftAfterLang(zh ? "zh" : "en");
   }
 
@@ -287,35 +289,45 @@
   function bindHeroLight() {
     var stage = document.querySelector("[data-prism]");
     if (!stage) return;
+    var field = stage.querySelector(".prism-field") || stage;
     var stack = stage.querySelector(".slab-stack");
     var lux = stage.querySelector("[data-lux]");
+    var readout = stage.querySelector("[data-lux-readout]");
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!reduce) {
-      stage.addEventListener("pointermove", function (ev) {
+      field.addEventListener("pointermove", function (ev) {
         if (ev.pointerType === "touch") return;
-        var r = stage.getBoundingClientRect();
+        var r = field.getBoundingClientRect();
         var mx = ((ev.clientX - r.left) / r.width - 0.5) * 2;
         var my = ((ev.clientY - r.top) / r.height - 0.5) * 2;
         stage.style.setProperty("--mx", mx.toFixed(2));
         stage.style.setProperty("--my", my.toFixed(2));
-        if (stack) stack.style.transform = "rotateY(" + (mx * 5.5).toFixed(2) + "deg) rotateX(" + (my * -4).toFixed(2) + "deg)";
+        if (stack) stack.style.transform = "rotateY(" + (mx * 5).toFixed(2) + "deg) rotateX(" + (my * -3.6).toFixed(2) + "deg)";
       });
-      stage.addEventListener("pointerleave", function () {
+      field.addEventListener("pointerleave", function () {
         stage.style.setProperty("--mx", 0);
         stage.style.setProperty("--my", 0);
         if (stack) stack.style.transform = "";
       });
     }
     if (lux) {
-      var apply = function () {
-        var v = Number(lux.value);
-        stage.style.setProperty("--lux", v + "%");
-        stage.querySelectorAll(".slab").forEach(function (s) {
-          var tint = getComputedStyle(s).getPropertyValue("--tint");
-          s.style.background = "linear-gradient(" + (102 + v * 0.45) + "deg, rgba(255,255,255,.76), " + tint + " " + (26 + v * 0.32) + "%, rgba(255,255,255,.24))";
-        });
+      var applyLight = function () {
+        var deg = Number(lux.value);
+        if (!isFinite(deg)) deg = 0;
+        var t = (deg + 45) / 90;
+        stage.style.setProperty("--light", String(deg));
+        stage.style.setProperty("--light-turn", (deg * 1.15).toFixed(1) + "deg");
+        stage.style.setProperty("--tint-pos", (24 + t * 46).toFixed(1) + "%");
+        stage.style.setProperty("--sheen-x", (-34 + t * 132).toFixed(1) + "%");
+        stage.style.setProperty("--beam-rot", (deg * 0.8 - 2).toFixed(1) + "deg");
+        stage.style.setProperty("--halo-x", (t * 34 - 17).toFixed(1) + "px");
+        var label = (deg > 0 ? "+" : "") + deg + "\u00b0";
+        if (readout) readout.textContent = label;
+        var zhNow = (document.documentElement.lang || "").toLowerCase().indexOf("zh") === 0;
+        lux.setAttribute("aria-valuetext", label + (zhNow ? " \u5149\u7167\u89d2\u5ea6" : " light angle"));
       };
-      lux.addEventListener("input", apply);
+      applyLight();
+      lux.addEventListener("input", applyLight);
     }
   }
 

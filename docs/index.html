@@ -86,16 +86,24 @@
       </div>
     </div>
     <div class="prism-stage" data-prism>
-      <div class="prism-halo" aria-hidden="true"></div>
-      <div class="beam" aria-hidden="true"></div>
-      <div class="light-control"><span data-zh="光照">Light</span><input type="range" min="0" max="100" value="38" data-lux aria-label="Light angle"></div>
-      <div class="slab-stack" role="group" aria-label="Four translucent resin slabs representing the four tensors of the model sample">
-        <div class="slab s1" data-tensor="lm_head.weight" tabindex="0"><span class="tag">lm_head.weight<small>I8 · [2×2] · 4 B</small></span><span class="dt">I8</span><span class="span">0…4</span></div>
-        <div class="slab s2" data-tensor="model.norm.weight" tabindex="0"><span class="tag">model.norm.weight<small>BF16 · [4] · 8 B</small></span><span class="dt">BF16</span><span class="span">4…12</span></div>
-        <div class="slab s3" data-tensor="model.embed_tokens.weight" tabindex="0"><span class="tag">model.embed_tokens.weight<small>F32 · [2×3] · 24 B</small></span><span class="dt">F32</span><span class="span">12…36</span></div>
-        <div class="slab s4" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0"><span class="tag">model.layers.0.mlp.up_proj.weight<small>F16 · [4×2] · 16 B</small></span><span class="dt">F16</span><span class="span">36…52</span></div>
+      <div class="prism-field">
+        <div class="prism-halo" aria-hidden="true"></div>
+        <div class="beam" aria-hidden="true"></div>
+        <div class="slab-stack" role="group" aria-label="Four translucent resin slabs representing the four tensors of the model sample">
+          <div class="slab s1" data-tensor="lm_head.weight" tabindex="0"><span class="tag">lm_head.weight<small>I8 · [2×2] · 4 B</small></span><span class="dt">I8</span><span class="span">0…4</span></div>
+          <div class="slab s2" data-tensor="model.norm.weight" tabindex="0"><span class="tag">model.norm.weight<small>BF16 · [4] · 8 B</small></span><span class="dt">BF16</span><span class="span">4…12</span></div>
+          <div class="slab s3" data-tensor="model.embed_tokens.weight" tabindex="0"><span class="tag">model.embed_tokens.weight<small>F32 · [2×3] · 24 B</small></span><span class="dt">F32</span><span class="span">12…36</span></div>
+          <div class="slab s4" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0"><span class="tag">model.layers.0.mlp.up_proj.weight<small>F16 · [4×2] · 16 B</small></span><span class="dt">F16</span><span class="span">36…52</span></div>
+        </div>
       </div>
-      <div class="prism-caption"><span class="lens"></span><span data-zh="四片树脂切片 · 由 @moonsft.serialize 铸出">Four cast slabs · serialized by @moonsft.serialize</span></div>
+      <div class="stage-rail">
+        <div class="prism-caption"><span class="lens" aria-hidden="true"></span><span data-zh="四片树脂切片 · 由 @moonsft.serialize 铸出">Four cast slabs · serialized by @moonsft.serialize</span></div>
+        <div class="light-control">
+          <span class="light-label"><svg class="light-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.85 1.85M16.65 16.65l1.85 1.85M18.5 5.5l-1.85 1.85M7.35 16.65L5.5 18.5"/></svg><span data-zh="光照角度">Light</span></span>
+          <span class="light-track"><input type="range" min="-45" max="45" step="1" value="-16" data-lux aria-label="Light angle across the cast slabs" aria-valuetext="-16° light angle" title="Drag to turn the light across the resin slabs" data-zh-aria="四片切片上的光照角度" data-zh-title="拖动以调整树脂切片上的光照角度"></span>
+          <output class="light-readout" data-lux-readout>-16°</output>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -146,62 +154,66 @@
   <div class="figure-board">
     <div class="figure-head"><b>FIG. 1 — SAFETENSORS CONTAINER / LONGITUDINAL SECTION</b><span data-zh="8 B 前缀 · JSON 头部 · 连续张量字节">8 B prefix · JSON header · contiguous tensor bytes</span></div>
     <div class="scroll-area blueprint-scroll">
-        <svg class="blueprint-svg" viewBox="0 0 1140 306" role="img" aria-label="Longitudinal section of a Safetensors container: an 8-byte little-endian length, a JSON header padded to an 8-byte boundary, and contiguous tensor bytes from 0 to 52.">
+        <svg class="blueprint-svg" viewBox="0 0 1140 322" role="img" aria-label="Longitudinal section of a Safetensors container: an 8-byte little-endian length, a JSON header padded to a multiple of 8 bytes, and contiguous tensor bytes from 0 to 52. Each tensor segment is tinted with the colour of its resin slab.">
           <defs>
             <pattern id="bp-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--draw-dim)" stroke-width=".8" opacity=".55"/>
+              <line x1="0" y1="0" x2="0" y2="8" stroke="var(--draw-dim)" stroke-width=".8" opacity=".5"/>
             </pattern>
           </defs>
           <!-- datum line -->
-          <line x1="40" y1="176" x2="1100" y2="176" stroke="var(--draw-dim)" stroke-width=".5" stroke-dasharray="14 4 2 4" opacity=".5"/>
-          <!-- prefix -->
-          <rect class="box" x="64" y="128.0" width="86" height="94.0"/>
-          <rect x="64" y="128.0" width="86" height="94.0" fill="url(#bp-hatch)" opacity=".55"/>
-          <!-- header -->
-          <rect class="head" x="150" y="128.0" width="360" height="94.0"/>
-          <rect x="150" y="128.0" width="360" height="94.0" fill="url(#bp-hatch)" opacity=".32"/>
+          <line x1="40" y1="167" x2="1100" y2="167" stroke="var(--draw-dim)" stroke-width=".5" stroke-dasharray="14 4 2 4" opacity=".45"/>
+          <!-- 8-byte length prefix -->
+          <rect class="box" x="64" y="120" width="86" height="94"/>
+          <rect x="64" y="120" width="86" height="94" fill="url(#bp-hatch)" opacity=".55"/>
+          <!-- JSON header -->
+          <rect class="head" x="150" y="120" width="360" height="94"/>
+          <rect x="150" y="120" width="360" height="94" fill="url(#bp-hatch)" opacity=".3"/>
           <g class="tick">
-            <line x1="172" y1="136.0" x2="172" y2="214.0"/><line x1="190" y1="136.0" x2="190" y2="200.0"/>
-            <line x1="208" y1="136.0" x2="208" y2="210.0"/><line x1="226" y1="136.0" x2="226" y2="194.0"/>
-            <line x1="244" y1="136.0" x2="244" y2="214.0"/><line x1="262" y1="136.0" x2="262" y2="204.0"/>
-            <line x1="280" y1="136.0" x2="280" y2="192.0"/><line x1="298" y1="136.0" x2="298" y2="212.0"/>
-            <line x1="316" y1="136.0" x2="316" y2="200.0"/><line x1="334" y1="136.0" x2="334" y2="208.0"/>
+            <line x1="172" y1="128" x2="172" y2="206"/><line x1="190" y1="128" x2="190" y2="190"/>
+            <line x1="208" y1="128" x2="208" y2="198"/><line x1="226" y1="128" x2="226" y2="184"/>
+            <line x1="244" y1="128" x2="244" y2="206"/><line x1="262" y1="128" x2="262" y2="192"/>
+            <line x1="280" y1="128" x2="280" y2="182"/><line x1="298" y1="128" x2="298" y2="202"/>
+            <line x1="316" y1="128" x2="316" y2="188"/><line x1="334" y1="128" x2="334" y2="196"/>
           </g>
-          <!-- data -->
-          <rect class="data" x="510" y="128.0" width="566" height="94.0"/>
-          <rect class="seg" data-tensor="lm_head.weight" tabindex="0" role="button" aria-label="lm_head.weight bytes 0 to 4" x="510.0" y="128.0" width="43.5" height="94.0"><title>lm_head.weight · 0…4</title></rect>
-          <rect class="seg" data-tensor="model.norm.weight" tabindex="0" role="button" aria-label="model.norm.weight bytes 4 to 12" x="553.5" y="128.0" width="87.1" height="94.0"><title>model.norm.weight · 4…12</title></rect>
-          <rect class="seg" data-tensor="model.embed_tokens.weight" tabindex="0" role="button" aria-label="model.embed_tokens.weight bytes 12 to 36" x="640.6" y="128.0" width="261.2" height="94.0"><title>model.embed_tokens.weight · 12…36</title></rect>
-          <rect class="seg" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0" role="button" aria-label="model.layers.0.mlp.up_proj.weight bytes 36 to 52" x="901.8" y="128.0" width="174.2" height="94.0"><title>model.layers.0.mlp.up_proj.weight · 36…52</title></rect>
-          <!-- labels above -->
-          <text class="lbl" x="107" y="102" text-anchor="middle">8 B</text>
-          <text class="tiny" x="107" y="116" text-anchor="middle">uint64 · little-endian</text>
-          <text class="lbl" x="330" y="102" text-anchor="middle">JSON HEADER · N BYTES</text>
-          <text class="tiny" x="330" y="116" text-anchor="middle">space-padded to a multiple of 8</text>
-          <text class="lbl" x="793" y="102" text-anchor="middle">CONTIGUOUS TENSOR BYTES · 0 … 52</text>
-          <text class="tiny" x="793" y="116" text-anchor="middle">zero-copy BytesView slices referenced by data_offsets</text>
-          <!-- callouts -->
-          <line class="ext" x1="531.5" y1="128.0" x2="531.5" y2="52"/>
-          <text class="lbl" x="531.5" y="44" text-anchor="middle">lm_head.weight · 0…4</text>
-          <line class="ext" x1="597.1" y1="128.0" x2="597.1" y2="82"/>
-          <text class="lbl" x="597.1" y="74" text-anchor="middle">model.norm.weight · 4…12</text>
-          <line class="ext" x1="771.2" y1="128.0" x2="771.2" y2="52"/>
-          <text class="lbl" x="771.2" y="44" text-anchor="middle">embed_tokens.weight · 12…36</text>
-          <line class="ext" x1="988.9" y1="128.0" x2="988.9" y2="82"/>
-          <text class="lbl" x="988.9" y="74" text-anchor="middle">up_proj.weight · 36…52</text>
+          <!-- contiguous tensor bytes -->
+          <rect class="data" x="510" y="120" width="566" height="94"/>
+          <rect class="seg seg-1" data-tensor="lm_head.weight" tabindex="0" role="button" aria-label="lm_head.weight bytes 0 to 4" x="510" y="120" width="43.5" height="94"><title>lm_head.weight · 0…4</title></rect>
+          <rect class="seg seg-2" data-tensor="model.norm.weight" tabindex="0" role="button" aria-label="model.norm.weight bytes 4 to 12" x="553.5" y="120" width="87.1" height="94"><title>model.norm.weight · 4…12</title></rect>
+          <rect class="seg seg-3" data-tensor="model.embed_tokens.weight" tabindex="0" role="button" aria-label="model.embed_tokens.weight bytes 12 to 36" x="640.6" y="120" width="261.2" height="94"><title>model.embed_tokens.weight · 12…36</title></rect>
+          <rect class="seg seg-4" data-tensor="model.layers.0.mlp.up_proj.weight" tabindex="0" role="button" aria-label="model.layers.0.mlp.up_proj.weight bytes 36 to 52" x="901.8" y="120" width="174.2" height="94"><title>model.layers.0.mlp.up_proj.weight · 36…52</title></rect>
+          <!-- tensor callouts -->
+          <g class="ext">
+            <line x1="531.8" y1="50" x2="531.8" y2="120"/>
+            <line x1="771.2" y1="50" x2="771.2" y2="120"/>
+            <line x1="630" y1="82" x2="630" y2="120"/>
+            <line x1="988.9" y1="82" x2="988.9" y2="120"/>
+          </g>
+          <text class="call" x="531.8" y="42" text-anchor="middle">lm_head.weight · 0…4</text>
+          <text class="call" x="771.2" y="42" text-anchor="middle">model.embed_tokens.weight · 12…36</text>
+          <text class="call" x="630" y="74" text-anchor="middle">model.norm.weight · 4…12</text>
+          <text class="call" x="1112" y="74" text-anchor="end">model.layers.0.mlp.up_proj.weight · 36…52</text>
           <!-- dimension lines -->
           <g class="dim">
-            <line x1="64" y1="222.0" x2="64" y2="266"/><line x1="150" y1="222.0" x2="150" y2="266"/>
-            <line x1="510" y1="222.0" x2="510" y2="266"/><line x1="1076" y1="222.0" x2="1076" y2="266"/>
-            <line x1="70" y1="256" x2="144" y2="256"/><line x1="156" y1="256" x2="504" y2="256"/>
-            <line x1="516" y1="256" x2="1070" y2="256"/>
+            <line x1="64" y1="214" x2="64" y2="246"/>
+            <line x1="150" y1="214" x2="150" y2="246"/>
+            <line x1="510" y1="214" x2="510" y2="246"/>
+            <line x1="1076" y1="214" x2="1076" y2="246"/>
+            <line x1="70" y1="240" x2="144" y2="240"/>
+            <line x1="156" y1="240" x2="504" y2="240"/>
+            <line x1="516" y1="240" x2="1070" y2="240"/>
           </g>
-          <path class="arrow" d="M64 256l7 -3.2v6.4zM150 256l-7 -3.2v6.4zM150 256l7 -3.2v6.4zM510 256l-7 -3.2v6.4zM510 256l7 -3.2v6.4zM1076 256l-7 -3.2v6.4z"/>
-          <text x="107" y="280" text-anchor="middle">LEN</text>
-          <text x="330" y="280" text-anchor="middle">HEADER[0..N]</text>
-          <text x="793" y="280" text-anchor="middle">DATA[N..N+M]</text>
-          <text class="tiny" x="1076" y="298" text-anchor="end">SAMPLE MODEL · 52 BYTES</text>
-          <text class="tiny" x="42" y="176" text-anchor="middle" transform="rotate(-90 42 176)">OFFSET 0</text>
+          <path class="arrow" d="M64 240l7 -3.2v6.4zM150 240l-7 -3.2v6.4zM150 240l7 -3.2v6.4zM510 240l-7 -3.2v6.4zM510 240l7 -3.2v6.4zM1076 240l-7 -3.2v6.4z"/>
+          <text x="107" y="262" text-anchor="middle" font-size="10">LEN</text>
+          <text x="330" y="262" text-anchor="middle" font-size="10">HEADER[0..N]</text>
+          <text x="793" y="262" text-anchor="middle" font-size="10">DATA[N..N+M]</text>
+          <!-- region legend -->
+          <text class="lbl" x="107" y="291" text-anchor="middle">8 B LENGTH</text>
+          <text class="tiny" x="107" y="305" text-anchor="middle">uint64 · little-endian</text>
+          <text class="lbl" x="330" y="291" text-anchor="middle">JSON HEADER · N BYTES</text>
+          <text class="tiny" x="330" y="305" text-anchor="middle">space-padded to a multiple of 8</text>
+          <text class="lbl" x="793" y="291" text-anchor="middle">CONTIGUOUS TENSOR BYTES · 0 … 52</text>
+          <text class="tiny" x="793" y="305" text-anchor="middle">zero-copy BytesView slices referenced by data_offsets</text>
+          <text class="tiny" x="42" y="167" text-anchor="middle" transform="rotate(-90 42 167)">OFFSET 0</text>
         </svg>
       </div>
     <div class="figure-caption"><span data-zh="样本：model · 4 个张量 · 头部 384 B · 数据 52 B">Sample: model · 4 tensors · header 384 B · data 52 B</span><span data-zh="点击区段可固定高亮">Click a segment to pin the highlight</span></div>
