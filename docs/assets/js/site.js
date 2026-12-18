@@ -1,6 +1,6 @@
 /* Site-wide behavior: four-state theme with IANA timezone scheduling,
-   en/zh language switching, table-of-contents spy, tensor hover tracking and
-   clipboard/drag guards. No external dependencies. */
+   en/zh language switching, table-of-contents spy, tensor hover tracking,
+   brand-mark draw and clipboard/drag guards. No external dependencies. */
 (function () {
   "use strict";
 
@@ -365,8 +365,36 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden) applyTheme(); });
   }
 
+  /* Brand draw: Split Beam is the primary mark in every static asset. Each
+     session also draws the alternates as live proofs of the same family:
+     Refracted S 25%, Prism Strata 3%, Split Beam otherwise. The header mark
+     and favicon swap together; the footer mark stays monochrome primary. */
+  var MARK_KEY = "moonsft.mark";
+  var MARK_A = '<defs><linearGradient id="sft-alt-a" x1="8" y1="53" x2="57" y2="11" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2ec5f4"/><stop offset=".38" stop-color="#8b7bf7"/><stop offset=".7" stop-color="#ff8fb7"/><stop offset="1" stop-color="#ffb18c"/></linearGradient><linearGradient id="sft-alt-a-glass" x1="14" y1="13" x2="46" y2="34" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#ffffff" stop-opacity=".48"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".12"/><stop offset="1" stop-color="#ffffff" stop-opacity=".04"/></linearGradient></defs><path d="M8 22.5 32 10.5 56 22.5v6.4L32 40.9 8 28.9Z" fill="url(#sft-alt-a)" fill-opacity=".84"/><path d="M8 30.3 32 42.3 56 30.3v4.4L32 46.7 8 34.7Z" fill="url(#sft-alt-a)" fill-opacity=".88"/><path d="M8 36.1 32 48.1 56 36.1v4.4L32 52.5 8 40.5Z" fill="url(#sft-alt-a)"/><path d="M32 10.5 56 22.5 32 34.5 8 22.5Z" fill="url(#sft-alt-a-glass)"/><ellipse cx="21.6" cy="19.4" rx="6.2" ry="1.35" transform="rotate(-26.57 21.6 19.4)" fill="#ffffff" fill-opacity=".6"/><circle cx="45.6" cy="21.3" r="1.5" fill="#ffffff" fill-opacity=".82"/>';
+  var MARK_B = '<defs><linearGradient id="sft-alt-b" x1="15" y1="54" x2="50" y2="12" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#2ec5f4"/><stop offset=".38" stop-color="#8b7bf7"/><stop offset=".7" stop-color="#ff8fb7"/><stop offset="1" stop-color="#ffb18c"/></linearGradient></defs><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="8.2"><path d="M44.3 15.06h-20a9 9 0 0 0 0 18h10a9 9 0 0 1 0 18h-20" stroke="#2ec5f4" stroke-opacity=".58"/><path d="M48.7 12.94h-20a9 9 0 0 0 0 18h10a9 9 0 0 1 0 18h-20" stroke="#ffb18c" stroke-opacity=".6"/><path d="M46.5 14h-20a9 9 0 0 0 0 18h10a9 9 0 0 1 0 18h-20" stroke="url(#sft-alt-b)"/></g>';
+
+  function bindBrandDraw() {
+    var pick = storageGet(MARK_KEY);
+    if (pick !== "a" && pick !== "b" && pick !== "e") {
+      var roll = Math.random();
+      pick = roll < 0.03 ? "a" : roll < 0.28 ? "b" : "e";
+      storageSet(MARK_KEY, pick);
+    }
+    if (pick === "e") return;
+    var mark = pick === "a" ? MARK_A : MARK_B;
+    var brand = document.querySelector(".brand svg");
+    if (brand) brand.innerHTML = mark;
+    var icon = document.querySelector('link[rel="icon"]');
+    if (icon) {
+      icon.setAttribute("href", "data:image/svg+xml," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">' + mark + "</svg>"
+      ));
+    }
+  }
+
   function boot() {
     applyTheme();
+    bindBrandDraw();
     bindThemeDrawer();
     applyLang(detectLang(), false);
     bindLanguage();

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+      <linearGradient id="a-strata-prism" x1="8" y1="53" x2="57" y2="11" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#2ec5f4"/>
+        <stop offset=".38" stop-color="#8b7bf7"/>
+        <stop offset=".7" stop-color="#ff8fb7"/>
+        <stop offset="1" stop-color="#ffb18c"/>
+      </linearGradient>
+      <linearGradient id="a-strata-glass" x1="14" y1="13" x2="46" y2="34" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#ffffff" stop-opacity=".48"/>
+        <stop offset=".55" stop-color="#ffffff" stop-opacity=".12"/>
+        <stop offset="1" stop-color="#ffffff" stop-opacity=".04"/>
+      </linearGradient>
+    </defs>
+    <path d="M8 22.5 32 10.5 56 22.5v6.4L32 40.9 8 28.9Z" fill="url(#a-strata-prism)" fill-opacity=".84"/>
+    <path d="M8 30.3 32 42.3 56 30.3v4.4L32 46.7 8 34.7Z" fill="url(#a-strata-prism)" fill-opacity=".88"/>
+    <path d="M8 36.1 32 48.1 56 36.1v4.4L32 52.5 8 40.5Z" fill="url(#a-strata-prism)"/>
+    <path d="M32 10.5 56 22.5 32 34.5 8 22.5Z" fill="url(#a-strata-glass)"/>
+    <ellipse cx="21.6" cy="19.4" rx="6.2" ry="1.35" transform="rotate(-26.57 21.6 19.4)" fill="#ffffff" fill-opacity=".6"/>
+    <circle cx="45.6" cy="21.3" r="1.5" fill="#ffffff" fill-opacity=".82"/>
+</svg>
