@@ -16,7 +16,7 @@ jobs:
       contents: read
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-15, windows-2025]
+        os: [ubuntu-26.04, macos-26, windows-2025]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
