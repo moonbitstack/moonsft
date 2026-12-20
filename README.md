@@ -130,6 +130,10 @@ assert_true(outcome is Err(@moonsft.SftError::Refused(_)))
 | [API reference](https://moonbitstack.github.io/moonsft/api.html) | Every public value, type, method, field, variant and error |
 | [Showcase](https://moonbitstack.github.io/moonsft/showcase.html) | Browser bench compiled from MoonBit, live slices, core plane, shard routing and dtype spectrum |
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering `scripts/check_interop.py`, formal law invariants under `src/laws/`.
+
 ## Licence
 
 Apache-2.0. See [LICENSE](LICENSE).
