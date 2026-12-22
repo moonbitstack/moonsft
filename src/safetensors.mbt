@@ -60,6 +60,42 @@ pub fn SafeTensors::get(self : SafeTensors, name : String) -> TensorView? {
 }
 
 ///|
+/// Index lookup returning the tensor view for `name`, or `None` when absent.
+#alias("_[_]")
+pub fn SafeTensors::at(self : SafeTensors, name : String) -> TensorView? {
+  self.tensors.get(name)
+}
+
+///|
+/// Return `true` when this container stores a tensor named `name`.
+pub fn SafeTensors::contains(self : SafeTensors, name : String) -> Bool {
+  self.tensors.contains(name)
+}
+
+///|
+/// Iterate `(name, view)` pairs in ascending byte-offset order.
+pub fn SafeTensors::iter2(self : SafeTensors) -> Iter2[String, TensorView] {
+  let mut idx = 0
+  Iter2(
+    Iter(
+      fn() {
+        if idx < self.names.length() {
+          let nm = self.names[idx]
+          idx += 1
+          match self.tensors.get(nm) {
+            Some(v) => Some((nm, v))
+            None => None
+          }
+        } else {
+          None
+        }
+      },
+      size_hint=self.names.length(),
+    ),
+  )
+}
+
+///|
 fn checked_numel(shape : Array[Int32]) -> Int64 raise SftError {
   let mut acc : Int64 = 1L
   for dim in shape {
@@ -330,4 +366,64 @@ pub fn serialize(
     buf.write_bytesview(item.1.data)
   }
   buf.to_bytes()
+}
+
+///|
+/// Stream named tensors and optional metadata into `sink` without allocating a contiguous
+/// full-container buffer, emitting byte-identical output to `serialize`.
+pub fn write_stream(
+  tensors : Array[(String, TensorView)],
+  metadata~ : Map[String, String] = Map([]),
+  sink~ : (BytesView) -> Unit raise SftError,
+) -> Unit raise SftError {
+  let header_map : Map[String, Json] = Map([])
+  if !metadata.is_empty() {
+    let meta_json : Map[String, Json] = Map([])
+    for k, v in metadata {
+      meta_json[k] = Json::string(v)
+    }
+    header_map["__metadata__"] = Json::object(meta_json)
+  }
+  let sorted = tensors.copy()
+  sorted.sort_by(fn(a, b) { a.0.compare(b.0) })
+  let mut offset : Int64 = 0L
+  for item in sorted {
+    let (name, tv) = item
+    if name == "__metadata__" {
+      raise Refused("tensor name cannot be __metadata__")
+    }
+    if header_map.contains(name) {
+      raise Refused("duplicate tensor name \{name}")
+    }
+    let expected = checked_byte_len(tv.shape, tv.dtype)
+    if tv.data.length().to_int64() != expected {
+      raise Refused("tensor \{name} data length does not match shape * dtype")
+    }
+    let end = offset + expected
+    let shape_json : Array[Json] = tv.shape.map(d => Json::number(d.to_double()))
+    header_map[name] = Json::object({
+      "dtype": Json::string(tv.dtype.code()),
+      "shape": Json::array(shape_json),
+      "data_offsets": Json::array([
+        Json::number(offset.to_double()),
+        Json::number(end.to_double()),
+      ]),
+    })
+    offset = end
+  }
+  let raw_header = @moonjson.dumps(Json::object(header_map), sort=true)
+  let raw_bytes = @utf8.encode(raw_header)
+  let rem = raw_bytes.length() % 8
+  let pad = if rem == 0 { 0 } else { 8 - rem }
+  let padded_len = (raw_bytes.length() + pad).to_uint64()
+  let hbuf = Buffer()
+  @fixed.write_u64(hbuf, padded_len, order=@fixed.Little)
+  hbuf.write_bytesview(raw_bytes[:])
+  for _i = 0; _i < pad; _i = _i + 1 {
+    hbuf.write_byte(b' ')
+  }
+  sink(hbuf.to_bytes()[:])
+  for item in sorted {
+    sink(item.1.data)
+  }
 }

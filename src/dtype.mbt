@@ -41,13 +41,7 @@ pub(all) enum DType {
 /// Parse an official Safetensors dtype code such as `"F32"` or `"BF16"`.
 ///
 /// Returns `None` for codes the format does not define.
-///
-/// ```mbt nocheck
-/// let dtype_from = @moonsft.DType::from_code("F16")
-/// assert_eq(dtype_from, Some(@moonsft.DType::F16))
-/// assert_eq(@moonsft.DType::from_code("F128"), None)
-/// ```
-pub fn DType::from_code(code : StringView) -> DType? {
+pub fn DType::of(code : StringView) -> DType? {
   match code {
     "BOOL" => Some(Bool)
     "U8" => Some(U8)
@@ -66,6 +60,20 @@ pub fn DType::from_code(code : StringView) -> DType? {
     "F64" => Some(F64)
     _ => None
   }
+}
+
+///|
+/// Alias for `DType::of`: parse an official Safetensors dtype code such as `"F32"` or `"BF16"`.
+///
+/// Returns `None` for codes the format does not define.
+///
+/// ```mbt nocheck
+/// let dtype_from = @moonsft.DType::from_code("F16")
+/// assert_eq(dtype_from, Some(@moonsft.DType::F16))
+/// assert_eq(@moonsft.DType::from_code("F128"), None)
+/// ```
+pub fn DType::from_code(code : StringView) -> DType? {
+  DType::of(code)
 }
 
 ///|

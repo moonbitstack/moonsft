@@ -3,4 +3,5 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonjson",
   "moonbitstack/moonvar/fixed",
+  "moonbitstack/moonvar/slice",
 }

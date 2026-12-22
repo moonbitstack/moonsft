@@ -1,6 +1,6 @@
 name = "moonbitstack/moonsft"
 
-version = "0.1.3"
+version = "0.1.4"
 
 readme = "README.md"
 
@@ -12,11 +12,13 @@ keywords = [
   "safetensors",
   "tensors",
   "weights",
+  "sharded-weights",
+  "model-checkpoint",
+  "huggingface",
   "ml",
   "ai",
   "zero-copy",
   "serialization",
-  "moonbit",
 ]
 
 description = "Zero-copy Safetensors weight container and shard index codec for MoonBit."

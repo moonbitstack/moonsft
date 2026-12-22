@@ -473,3 +473,82 @@ test "ShardIndex refuses malformed manifests and handles optional metadata" {
   assert_eq(empty_map.shards().length(), 0)
   assert_eq(empty_map.total_size is None, true)
 }
+
+///|
+priv struct Virtual8GiBSource {
+  header : Bytes
+  mut bytes_read : Int64
+  total : Int64
+}
+
+///|
+impl @slice.ByteSource for Virtual8GiBSource with fn length(self) {
+  self.total
+}
+
+///|
+impl @slice.ByteSource for Virtual8GiBSource with fn read_at(self, offset, dst) {
+  let n = dst.length()
+  self.bytes_read += n.to_int64()
+  let hlen = self.header.length().to_int64()
+  for i = 0; i < n; i = i + 1 {
+    let pos = offset + i.to_int64()
+    if pos < hlen {
+      dst[i] = self.header[pos.to_int()]
+    } else {
+      dst[i] = ((pos - hlen) & 0xFFL).to_byte()
+    }
+  }
+  n
+}
+
+///|
+test "S01/S02/S05/S06 DType::of, indexing, slice_rows, write_stream, and virtual 8GiB ByteSource" {
+  assert_eq(@moonsft.DType::of("BF16"), Some(@moonsft.DType::Bf16))
+  assert_eq(@moonsft.DType::of("F8_E4M3"), Some(@moonsft.DType::F8E4M3))
+  let payload = Bytes::makei(12, fn(i) { i.to_byte() })
+  let items : Array[(String, @moonsft.TensorView)] = [
+    ("mat", { dtype: U8, shape: [3, 4], data: payload[:], }),
+  ]
+  let meta : Map[String, String] = { "fmt": "pt" }
+  let raw = @moonsft.serialize(items, metadata=meta)
+  // Streaming writer must be byte-identical to serialize
+  let sbuf = Buffer()
+  @moonsft.write_stream(items, metadata=meta, sink=fn(chunk) {
+    sbuf.write_bytesview(chunk)
+  })
+  assert_eq(sbuf.to_bytes(), raw)
+  // Indexing, contains, iter2, and zero-copy slice_rows
+  let st = @moonsft.SafeTensors::deserialize(raw[:])
+  assert_true(st.contains("mat"))
+  assert_eq(st["mat"].unwrap().shape, [3, 4])
+  let mut count = 0
+  for k, _v in st.iter2() {
+    assert_eq(k, "mat")
+    count += 1
+  }
+  assert_eq(count, 1)
+  let sliced = st["mat"].unwrap().slice_rows(start=1, end=3)
+  assert_eq(sliced.shape, [2, 4])
+  assert_eq(sliced.data.length(), 8)
+  assert_eq(sliced.data[0], b'\x04')
+  assert_eq(sliced.data[7], b'\x0B')
+  // Virtual 8 GiB ByteSource lazy read reads < 64 KiB
+  let big_len : Int64 = 8L * 1024L * 1024L * 1024L
+  let big_hdr_json = "{\"big\":{\"dtype\":\"U8\",\"shape\":[2147483647,4],\"data_offsets\":[0,8589934588]}}"
+  let hdr_bytes = @utf8.encode(big_hdr_json)
+  let hbuf = Buffer()
+  @fixed.write_u64(hbuf, hdr_bytes.length().to_uint64(), order=@fixed.Little)
+  hbuf.write_bytesview(hdr_bytes[:])
+  let hdr_raw = hbuf.to_bytes()
+  let vsrc : Virtual8GiBSource = {
+    header: hdr_raw,
+    bytes_read: 0L,
+    total: hdr_raw.length().to_int64() + 8589934588L,
+  }
+  ignore(big_len)
+  let hdr = @moonsft.read_header(vsrc)
+  let row_bytes = hdr.read_rows(vsrc, "big", start=10, end=12)
+  assert_eq(row_bytes.length(), 8)
+  assert_true(vsrc.bytes_read < 65536L)
+}

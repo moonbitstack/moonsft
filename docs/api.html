@@ -76,20 +76,31 @@
   <aside class="toc" data-spy aria-label="API contents">
     <div class="toc-title" data-zh="目录">Contents</div>
     <a class="toc-h" href="#pkg-root">moonbitstack/moonsft</a>
+<a href="#fn-read_header">read_header</a>
 <a href="#fn-serialize">serialize</a>
+<a href="#fn-write_stream">write_stream</a>
 <a href="#type-DType">DType</a>
 <a class="toc-sub" href="#method-DType-byte_size">DType.byte_size</a>
 <a class="toc-sub" href="#method-DType-code">DType.code</a>
 <a class="toc-sub" href="#method-DType-from_code">DType.from_code</a>
+<a class="toc-sub" href="#method-DType-of">DType.of</a>
+<a href="#type-Header">Header</a>
+<a class="toc-sub" href="#method-Header-read_rows">Header.read_rows</a>
+<a class="toc-sub" href="#method-Header-read_tensor">Header.read_tensor</a>
 <a href="#type-SafeTensors">SafeTensors</a>
+<a class="toc-sub" href="#method-SafeTensors-at">SafeTensors.at</a>
+<a class="toc-sub" href="#method-SafeTensors-contains">SafeTensors.contains</a>
 <a class="toc-sub" href="#method-SafeTensors-deserialize">SafeTensors.deserialize</a>
 <a class="toc-sub" href="#method-SafeTensors-get">SafeTensors.get</a>
+<a class="toc-sub" href="#method-SafeTensors-iter2">SafeTensors.iter2</a>
 <a class="toc-sub" href="#method-SafeTensors-length">SafeTensors.length</a>
 <a href="#type-ShardIndex">ShardIndex</a>
 <a class="toc-sub" href="#method-ShardIndex-parse">ShardIndex.parse</a>
 <a class="toc-sub" href="#method-ShardIndex-shard_of">ShardIndex.shard_of</a>
 <a class="toc-sub" href="#method-ShardIndex-shards">ShardIndex.shards</a>
+<a href="#type-TensorMeta">TensorMeta</a>
 <a href="#type-TensorView">TensorView</a>
+<a class="toc-sub" href="#method-TensorView-slice_rows">TensorView.slice_rows</a>
 <a href="#type-SftError">SftError</a>
 <a class="toc-h" href="#pkg-laws">moonbitstack/moonsft/laws</a>
 <a href="#fn-pad8">laws.pad8</a>
@@ -100,6 +111,10 @@
 <h2>moonbitstack/moonsft</h2>
 <p class="api-group-sub">Public interface generated from pkg.generated.mbti and source /// comments.</p>
 <h3 class="api-subhead" id="values-root">Values</h3>
+<section class="api-item" id="fn-read_header">
+<div class="api-sig"><span class="kw">pub fn</span> <span class="fn">read_header</span>(&amp;@slice.ByteSource, max_header_size? : Int32) <span class="kw">-&gt;</span> Header raise SftError</div>
+<div class="api-desc"><p>Lazily parse only the 8-byte header length and JSON header from a 64-bit <code>@slice.ByteSource</code>, supporting containers larger than 2 GiB without loading tensor payloads.</p></div>
+</section>
 <section class="api-item" id="fn-serialize">
 <div class="api-sig"><span class="kw">pub fn</span> <span class="fn">serialize</span>(Array[(String, TensorView)], metadata? : Map[String, String]) <span class="kw">-&gt;</span> Bytes raise SftError</div>
 <div class="api-desc"><p>Serialize named tensors and optional string metadata into deterministic 8-byte aligned Safetensors bytes.</p>
@@ -117,6 +132,10 @@ let parsed_write = @moonsft.SafeTensors::deserialize(raw_write[:]) catch {
 }
 assert_eq(parsed_write.names, ["a", "b"])
 assert_eq(parsed_write.get("b").unwrap().data.length(), 2)</pre></div></div>
+</section>
+<section class="api-item" id="fn-write_stream">
+<div class="api-sig"><span class="kw">pub fn</span> <span class="fn">write_stream</span>(Array[(String, TensorView)], metadata? : Map[String, String], sink~ : (BytesView) <span class="kw">-&gt;</span> Unit raise SftError) <span class="kw">-&gt;</span> Unit raise SftError</div>
+<div class="api-desc"><p>Stream named tensors and optional metadata into <code>sink</code> without allocating a contiguous full-container buffer, emitting byte-identical output to <code>serialize</code>.</p></div>
 </section>
 <h3 class="api-subhead" id="types-root">Types</h3>
 <section class="api-item" id="type-DType">
@@ -154,11 +173,33 @@ assert_eq(@moonsft.DType::Bf16.code(), "BF16")</pre></div></div>
 </section>
 <section class="api-item" id="method-DType-from_code">
 <div class="api-sig"><span class="kw">pub fn</span> DType::<span class="fn">from_code</span>(StringView) <span class="kw">-&gt;</span> Self?</div>
-<div class="api-desc"><p>Parse an official Safetensors dtype code such as <code>"F32"</code> or <code>"BF16"</code>.</p>
+<div class="api-desc"><p>Alias for <code>DType::of</code>: parse an official Safetensors dtype code such as <code>"F32"</code> or <code>"BF16"</code>.</p>
 <p>Returns <code>None</code> for codes the format does not define.</p>
 <div class="codecard"><div class="code-head"><b>example</b><span>moonbit</span></div><pre data-lang="mbt">let dtype_from = @moonsft.DType::from_code("F16")
 assert_eq(dtype_from, Some(@moonsft.DType::F16))
 assert_eq(@moonsft.DType::from_code("F128"), None)</pre></div></div>
+</section>
+<section class="api-item" id="method-DType-of">
+<div class="api-sig"><span class="kw">pub fn</span> DType::<span class="fn">of</span>(StringView) <span class="kw">-&gt;</span> Self?</div>
+<div class="api-desc"><p>Parse an official Safetensors dtype code such as <code>"F32"</code> or <code>"BF16"</code>.</p>
+<p>Returns <code>None</code> for codes the format does not define.</p></div>
+</section>
+<section class="api-item" id="type-Header">
+<div class="api-sig"><span class="kw">pub struct</span> <span class="fn">Header</span></div>
+<div class="api-desc"><p>Parsed Safetensors header backed by a 64-bit <code>@slice.ByteSource</code> for lazy payload loading.</p></div>
+<div class="api-sub"><div class="api-var"><div class="api-sig api-sig--variant">metadata : Map[String, String]</div><div class="api-vdoc"><p>Optional string entries from <code>__metadata__</code>.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">tensors : Map[String, TensorMeta]</div><div class="api-vdoc"><p>Tensor metadata indexed by name.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">names : Array[String]</div><div class="api-vdoc"><p>Tensor names in ascending byte-offset order.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">data_offset : Int64</div><div class="api-vdoc"><p>Absolute byte offset where the payload data section begins.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">total_size : Int64</div><div class="api-vdoc"><p>Total byte length of the container reported by the source.</p></div></div></div>
+</section>
+<section class="api-item" id="method-Header-read_rows">
+<div class="api-sig"><span class="kw">pub fn</span> Header::<span class="fn">read_rows</span>(Self, &amp;@slice.ByteSource, String, start~ : Int32, end~ : Int32) <span class="kw">-&gt;</span> Bytes raise SftError</div>
+<div class="api-desc"><p>Lazily read only the bytes covering rows <code>[start, end)</code> along dimension 0 of tensor <code>name</code>.</p></div>
+</section>
+<section class="api-item" id="method-Header-read_tensor">
+<div class="api-sig"><span class="kw">pub fn</span> Header::<span class="fn">read_tensor</span>(Self, &amp;@slice.ByteSource, String) <span class="kw">-&gt;</span> Bytes raise SftError</div>
+<div class="api-desc"><p>Read the raw payload bytes of tensor <code>name</code> from <code>src</code>.</p></div>
 </section>
 <section class="api-item" id="type-SafeTensors">
 <div class="api-sig"><span class="kw">pub struct</span> <span class="fn">SafeTensors</span></div>
@@ -167,6 +208,14 @@ assert_eq(@moonsft.DType::from_code("F128"), None)</pre></div></div>
 <div class="api-sub"><div class="api-var"><div class="api-sig api-sig--variant">metadata : Map[String, String]</div><div class="api-vdoc"><p>String entries from the optional <code>__metadata__</code> header object.</p></div></div>
 <div class="api-var"><div class="api-sig api-sig--variant">tensors : Map[String, TensorView]</div><div class="api-vdoc"><p>Tensors by name, in ascending byte-offset order.</p></div></div>
 <div class="api-var"><div class="api-sig api-sig--variant">names : Array[String]</div><div class="api-vdoc"><p>Tensor names in ascending byte-offset order.</p></div></div></div>
+</section>
+<section class="api-item" id="method-SafeTensors-at">
+<div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">at</span>(Self, String) <span class="kw">-&gt;</span> TensorView?</div>
+<div class="api-desc"><p>Index lookup returning the tensor view for <code>name</code>, or <code>None</code> when absent.</p></div>
+</section>
+<section class="api-item" id="method-SafeTensors-contains">
+<div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">contains</span>(Self, String) <span class="kw">-&gt;</span> Bool</div>
+<div class="api-desc"><p>Return <code>true</code> when this container stores a tensor named <code>name</code>.</p></div>
 </section>
 <section class="api-item" id="method-SafeTensors-deserialize">
 <div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">deserialize</span>(BytesView, max_header_size? : Int32) <span class="kw">-&gt;</span> Self raise SftError</div>
@@ -199,6 +248,10 @@ let found_view = parsed_lookup.get("w").unwrap()
 assert_eq(found_view.shape, [2])
 assert_eq(found_view.data.length(), 2)
 assert_eq(parsed_lookup.get("missing") is None, true)</pre></div></div>
+</section>
+<section class="api-item" id="method-SafeTensors-iter2">
+<div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">iter2</span>(Self) <span class="kw">-&gt;</span> Iter2[String, TensorView]</div>
+<div class="api-desc"><p>Iterate <code>(name, view)</code> pairs in ascending byte-offset order.</p></div>
 </section>
 <section class="api-item" id="method-SafeTensors-length">
 <div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">length</span>(Self) <span class="kw">-&gt;</span> Int32</div>
@@ -241,12 +294,24 @@ let index_list = @moonsft.ShardIndex::parse(manifest_list) catch {
 }
 assert_eq(index_list.shards(), ["a.safetensors", "z.safetensors"])</pre></div></div>
 </section>
+<section class="api-item" id="type-TensorMeta">
+<div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">TensorMeta</span></div>
+<div class="api-desc"><p>Tensor descriptor parsed lazily from a Safetensors header without reading payload bytes.</p></div>
+<div class="api-sub"><div class="api-var"><div class="api-sig api-sig--variant">dtype : DType</div><div class="api-vdoc"><p>Scalar element data type.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">shape : Array[Int32]</div><div class="api-vdoc"><p>Dimensions in row-major order.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">start : Int64</div><div class="api-vdoc"><p>Byte offset relative to the start of the data section (64-bit).</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">end : Int64</div><div class="api-vdoc"><p>Exclusive byte offset relative to the start of the data section (64-bit).</p></div></div></div>
+</section>
 <section class="api-item" id="type-TensorView">
 <div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">TensorView</span></div>
 <div class="api-desc"><p>A zero-copy view of a single tensor stored inside a Safetensors container.</p></div>
 <div class="api-sub"><div class="api-var"><div class="api-sig api-sig--variant">dtype : DType</div><div class="api-vdoc"><p>Scalar element type of the tensor.</p></div></div>
 <div class="api-var"><div class="api-sig api-sig--variant">shape : Array[Int32]</div><div class="api-vdoc"><p>Dimensions in row-major order; an empty shape is a scalar.</p></div></div>
 <div class="api-var"><div class="api-sig api-sig--variant">data : BytesView</div><div class="api-vdoc"><p>Slice of the original container buffer, with no bytes copied.</p></div></div></div>
+</section>
+<section class="api-item" id="method-TensorView-slice_rows">
+<div class="api-sig"><span class="kw">pub fn</span> TensorView::<span class="fn">slice_rows</span>(Self, start~ : Int32, end~ : Int32) <span class="kw">-&gt;</span> Self raise SftError</div>
+<div class="api-desc"><p>Return a zero-copy sub-view spanning rows <code>[start, end)</code> along leading dimension 0.</p></div>
 </section>
 <h3 class="api-subhead" id="errors-root">Errors</h3>
 <section class="api-item" id="type-SftError">

@@ -3,10 +3,15 @@ package "moonbitstack/moonsft"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn read_header(&@slice.ByteSource, max_header_size? : Int32) -> Header raise SftError
+
 pub fn serialize(Array[(String, TensorView)], metadata? : Map[String, String]) -> Bytes raise SftError
+
+pub fn write_stream(Array[(String, TensorView)], metadata? : Map[String, String], sink~ : (BytesView) -> Unit raise SftError) -> Unit raise SftError
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -38,14 +43,29 @@ pub(all) enum DType {
 pub fn DType::byte_size(Self) -> Int32
 pub fn DType::code(Self) -> String
 pub fn DType::from_code(StringView) -> Self?
+pub fn DType::of(StringView) -> Self?
+
+pub struct Header {
+  metadata : Map[String, String]
+  tensors : Map[String, TensorMeta]
+  names : Array[String]
+  data_offset : Int64
+  total_size : Int64
+}
+pub fn Header::read_rows(Self, &@slice.ByteSource, String, start~ : Int32, end~ : Int32) -> Bytes raise SftError
+pub fn Header::read_tensor(Self, &@slice.ByteSource, String) -> Bytes raise SftError
 
 pub struct SafeTensors {
   metadata : Map[String, String]
   tensors : Map[String, TensorView]
   names : Array[String]
 }
+#alias("_[_]")
+pub fn SafeTensors::at(Self, String) -> TensorView?
+pub fn SafeTensors::contains(Self, String) -> Bool
 pub fn SafeTensors::deserialize(BytesView, max_header_size? : Int32) -> Self raise SftError
 pub fn SafeTensors::get(Self, String) -> TensorView?
+pub fn SafeTensors::iter2(Self) -> Iter2[String, TensorView]
 pub fn SafeTensors::length(Self) -> Int32
 
 pub struct ShardIndex {
@@ -56,11 +76,20 @@ pub fn ShardIndex::parse(StringView) -> Self raise SftError
 pub fn ShardIndex::shard_of(Self, String) -> String?
 pub fn ShardIndex::shards(Self) -> Array[String]
 
+#derive(Eq, @debug.Debug)
+pub(all) struct TensorMeta {
+  dtype : DType
+  shape : Array[Int32]
+  start : Int64
+  end : Int64
+}
+
 pub(all) struct TensorView {
   dtype : DType
   shape : Array[Int32]
   data : BytesView
 }
+pub fn TensorView::slice_rows(Self, start~ : Int32, end~ : Int32) -> Self raise SftError
 
 // Type aliases
 

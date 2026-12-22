@@ -12,7 +12,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ROOT_MBTI = ROOT / "src" / "pkg.generated.mbti"
 LAWS_MBTI = ROOT / "src" / "laws" / "pkg.generated.mbti"
-ROOT_SOURCES = [ROOT / "src" / n for n in ["dtype.mbt", "error.mbt", "safetensors.mbt", "shard.mbt"]]
+ROOT_SOURCES = [ROOT / "src" / n for n in ["dtype.mbt", "error.mbt", "safetensors.mbt", "shard.mbt", "slice.mbt"]]
 LAWS_SOURCES = [ROOT / "src" / "laws" / "laws.mbt"]
 OUT = ROOT / "docs" / "api.html"
 
