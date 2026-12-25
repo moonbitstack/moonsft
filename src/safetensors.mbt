@@ -147,13 +147,25 @@ fn checked_byte_len(
 /// assert_eq(parsed_read.length(), 1)
 /// assert_eq(parsed_read.metadata.get("format"), Some("pt"))
 /// ```
+#callsite(autofill(loc))
 pub fn SafeTensors::deserialize(
   bytes : BytesView,
-  max_header_size~ : Int32 = 100_000_000,
+  limits~ : Limits = limits,
+  max_header_size? : Int32,
+  max_tensors? : Int32,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Limits] = Ignore,
+  loc~ : SourceLoc,
 ) -> SafeTensors raise SftError {
-  if max_header_size < 0 {
-    raise Refused("max_header_size must be non-negative")
-  }
+  let lim = Limits::resolve(
+    limits~,
+    max_header_size?,
+    max_tensors?,
+    wins~,
+    clash~,
+    loc~,
+  )
+  let max_header_size = lim.max_header_size
   if bytes.length() < 8 {
     raise Refused("buffer shorter than 8-byte header length")
   }
@@ -254,6 +266,11 @@ pub fn SafeTensors::deserialize(
       raise Refused("tensor \{key} offset span does not match shape * dtype")
     }
     spans.push({ name: key, dtype, shape, start, end, })
+    if spans.length() > lim.max_tensors {
+      raise Exceeded(
+        "tensor count \{spans.length()} exceeds limit \{lim.max_tensors}",
+      )
+    }
   }
   spans.sort_by(fn(a, b) {
     if a.start != b.start {

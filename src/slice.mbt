@@ -77,13 +77,25 @@ fn checked_byte_len_i64(
 ///|
 /// Lazily parse only the 8-byte header length and JSON header from a 64-bit `@slice.ByteSource`,
 /// supporting containers larger than 2 GiB without loading tensor payloads.
+#callsite(autofill(loc))
 pub fn read_header(
   src : &@slice.ByteSource,
-  max_header_size~ : Int32 = 100_000_000,
+  limits~ : Limits = limits,
+  max_header_size? : Int32,
+  max_tensors? : Int32,
+  wins~ : @moonknob.Wins = Extra,
+  clash~ : @moonknob.OnClash[Limits] = Ignore,
+  loc~ : SourceLoc,
 ) -> Header raise SftError {
-  if max_header_size < 0 {
-    raise Refused("max_header_size must be non-negative")
-  }
+  let lim = Limits::resolve(
+    limits~,
+    max_header_size?,
+    max_tensors?,
+    wins~,
+    clash~,
+    loc~,
+  )
+  let max_header_size = lim.max_header_size
   let total_size = src.length()
   if total_size < 8L {
     raise Refused("source shorter than 8-byte header length")
@@ -190,6 +202,11 @@ pub fn read_header(
       raise Refused("tensor \{key} offset span does not match shape * dtype")
     }
     spans.push((key, { dtype, shape, start, end, }))
+    if spans.length() > lim.max_tensors {
+      raise Exceeded(
+        "tensor count \{spans.length()} exceeds limit \{lim.max_tensors}",
+      )
+    }
   }
   spans.sort_by(fn(a, b) {
     if a.1.start != b.1.start {

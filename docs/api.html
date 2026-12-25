@@ -76,6 +76,7 @@
   <aside class="toc" data-spy aria-label="API contents">
     <div class="toc-title" data-zh="目录">Contents</div>
     <a class="toc-h" href="#pkg-root">moonbitstack/moonsft</a>
+<a href="#fn-limits">limits</a>
 <a href="#fn-read_header">read_header</a>
 <a href="#fn-serialize">serialize</a>
 <a href="#fn-write_stream">write_stream</a>
@@ -87,6 +88,9 @@
 <a href="#type-Header">Header</a>
 <a class="toc-sub" href="#method-Header-read_rows">Header.read_rows</a>
 <a class="toc-sub" href="#method-Header-read_tensor">Header.read_tensor</a>
+<a href="#type-Limits">Limits</a>
+<a class="toc-sub" href="#method-Limits-new">Limits.new</a>
+<a class="toc-sub" href="#method-Limits-resolve">Limits.resolve</a>
 <a href="#type-SafeTensors">SafeTensors</a>
 <a class="toc-sub" href="#method-SafeTensors-at">SafeTensors.at</a>
 <a class="toc-sub" href="#method-SafeTensors-contains">SafeTensors.contains</a>
@@ -111,8 +115,12 @@
 <h2>moonbitstack/moonsft</h2>
 <p class="api-group-sub">Public interface generated from pkg.generated.mbti and source /// comments.</p>
 <h3 class="api-subhead" id="values-root">Values</h3>
+<section class="api-item" id="fn-limits">
+<div class="api-sig"><span class="kw">pub let</span> <span class="fn">limits</span> : Limits</div>
+<div class="api-desc"><p>Default container limits matching upstream safetensors conventions: 100 MB header ceiling and 65,536 tensors.</p></div>
+</section>
 <section class="api-item" id="fn-read_header">
-<div class="api-sig"><span class="kw">pub fn</span> <span class="fn">read_header</span>(&amp;@slice.ByteSource, max_header_size? : Int32) <span class="kw">-&gt;</span> Header raise SftError</div>
+<div class="api-sig"><span class="kw">pub fn</span> <span class="fn">read_header</span>(&amp;@slice.ByteSource, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) <span class="kw">-&gt;</span> Header raise SftError</div>
 <div class="api-desc"><p>Lazily parse only the 8-byte header length and JSON header from a 64-bit <code>@slice.ByteSource</code>, supporting containers larger than 2 GiB without loading tensor payloads.</p></div>
 </section>
 <section class="api-item" id="fn-serialize">
@@ -201,6 +209,20 @@ assert_eq(@moonsft.DType::from_code("F128"), None)</pre></div></div>
 <div class="api-sig"><span class="kw">pub fn</span> Header::<span class="fn">read_tensor</span>(Self, &amp;@slice.ByteSource, String) <span class="kw">-&gt;</span> Bytes raise SftError</div>
 <div class="api-desc"><p>Read the raw payload bytes of tensor <code>name</code> from <code>src</code>.</p></div>
 </section>
+<section class="api-item" id="type-Limits">
+<div class="api-sig"><span class="kw">pub(all) struct</span> <span class="fn">Limits</span></div>
+<div class="api-desc"><p>Resource limits enforced when parsing Safetensors headers.</p></div>
+<div class="api-sub"><div class="api-var"><div class="api-sig api-sig--variant">max_header_size : Int32</div><div class="api-vdoc"><p>Maximum permitted JSON header length in bytes.</p></div></div>
+<div class="api-var"><div class="api-sig api-sig--variant">max_tensors : Int32</div><div class="api-vdoc"><p>Maximum permitted number of tensor entries in a header.</p></div></div></div>
+</section>
+<section class="api-item" id="method-Limits-new">
+<div class="api-sig"><span class="kw">pub fn</span> Limits::<span class="fn">new</span>(max_header_size? : Int32, max_tensors? : Int32) <span class="kw">-&gt;</span> Self</div>
+<div class="api-desc"><p>Build a <code>Limits</code> value, falling back to [<code>limits</code>] for omitted fields.</p></div>
+</section>
+<section class="api-item" id="method-Limits-resolve">
+<div class="api-sig"><span class="kw">pub fn</span> Limits::<span class="fn">resolve</span>(limits? : Self, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) <span class="kw">-&gt;</span> Self raise SftError</div>
+<div class="api-desc"><p>Merge preset, <code>limits</code>, and flat overrides via <code>@moonknob</code> three-tier precedence (<code>Preset &lt; Config &lt; Flat</code>), settling conflicts with <code>clash</code>.</p></div>
+</section>
 <section class="api-item" id="type-SafeTensors">
 <div class="api-sig"><span class="kw">pub struct</span> <span class="fn">SafeTensors</span></div>
 <div class="api-desc"><p>A parsed Safetensors container holding optional string metadata and named tensors.</p>
@@ -218,7 +240,7 @@ assert_eq(@moonsft.DType::from_code("F128"), None)</pre></div></div>
 <div class="api-desc"><p>Return <code>true</code> when this container stores a tensor named <code>name</code>.</p></div>
 </section>
 <section class="api-item" id="method-SafeTensors-deserialize">
-<div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">deserialize</span>(BytesView, max_header_size? : Int32) <span class="kw">-&gt;</span> Self raise SftError</div>
+<div class="api-sig"><span class="kw">pub fn</span> SafeTensors::<span class="fn">deserialize</span>(BytesView, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) <span class="kw">-&gt;</span> Self raise SftError</div>
 <div class="api-desc"><p>Deserialize a Safetensors buffer into zero-copy <code>TensorView</code> slices.</p>
 <p>The 8-byte little-endian header length, the strict JSON header, every dtype code and shape, and every <code>data_offsets</code> span are checked. Header ranges must be contiguous from zero to the end of the payload, with no overlap, gaps, truncation, or unreferenced trailing bytes. A header larger than <code>max_header_size</code> raises <code>Exceeded</code>; every other format violation raises <code>Refused</code>.</p>
 <div class="codecard"><div class="code-head"><b>example</b><span>moonbit</span></div><pre data-lang="mbt">let raw_read = @moonsft.serialize(

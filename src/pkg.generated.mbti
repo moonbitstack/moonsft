@@ -1,13 +1,17 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moonsft"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
   "moonbitstack/moonvar/slice",
 }
 
 // Values
-pub fn read_header(&@slice.ByteSource, max_header_size? : Int32) -> Header raise SftError
+pub let limits : Limits
+
+#callsite(autofill(loc))
+pub fn read_header(&@slice.ByteSource, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Header raise SftError
 
 pub fn serialize(Array[(String, TensorView)], metadata? : Map[String, String]) -> Bytes raise SftError
 
@@ -55,6 +59,15 @@ pub struct Header {
 pub fn Header::read_rows(Self, &@slice.ByteSource, String, start~ : Int32, end~ : Int32) -> Bytes raise SftError
 pub fn Header::read_tensor(Self, &@slice.ByteSource, String) -> Bytes raise SftError
 
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_header_size : Int32
+  max_tensors : Int32
+}
+pub fn Limits::new(max_header_size? : Int32, max_tensors? : Int32) -> Self
+#callsite(autofill(loc))
+pub fn Limits::resolve(limits? : Self, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise SftError
+
 pub struct SafeTensors {
   metadata : Map[String, String]
   tensors : Map[String, TensorView]
@@ -63,7 +76,8 @@ pub struct SafeTensors {
 #alias("_[_]")
 pub fn SafeTensors::at(Self, String) -> TensorView?
 pub fn SafeTensors::contains(Self, String) -> Bool
-pub fn SafeTensors::deserialize(BytesView, max_header_size? : Int32) -> Self raise SftError
+#callsite(autofill(loc))
+pub fn SafeTensors::deserialize(BytesView, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Self raise SftError
 pub fn SafeTensors::get(Self, String) -> TensorView?
 pub fn SafeTensors::iter2(Self) -> Iter2[String, TensorView]
 pub fn SafeTensors::length(Self) -> Int32
