@@ -3,19 +3,29 @@ package "moonbitstack/moonsft"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/json",
   "moonbitstack/moonknob",
   "moonbitstack/moonvar/slice",
 }
 
 // Values
+pub fn checked_numel(ArrayView[Int32]) -> Int64 raise SftError
+
+pub fn inspect_header(Header) -> ModelSummary raise SftError
+
+#callsite(autofill(loc))
+pub fn inspect_shards(ShardIndex, (String) -> &@slice.ByteSource raise SftError, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> ModelSummary raise SftError
+
 pub let limits : Limits
 
 #callsite(autofill(loc))
-pub fn read_header(&@slice.ByteSource, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Header raise SftError
+pub fn read_header(&@slice.ByteSource, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Header raise SftError
 
-pub fn serialize(Array[(String, TensorView)], metadata? : Map[String, String]) -> Bytes raise SftError
+pub fn serialize(Array[(String, TensorView)], metadata? : Map[String, String], align? : Int32) -> Bytes raise SftError
 
-pub fn write_stream(Array[(String, TensorView)], metadata? : Map[String, String], sink~ : (BytesView) -> Unit raise SftError) -> Unit raise SftError
+pub fn write_sharded(Array[(String, TensorView)], metadata? : Map[String, String], max_shard_size? : Int64, prefix? : String, align? : Int32, sink~ : (String, BytesView) -> Unit raise SftError) -> ShardIndex raise SftError
+
+pub fn write_stream(Array[(String, TensorView)], metadata? : Map[String, String], align? : Int32, sink~ : (BytesView) -> Unit raise SftError) -> Unit raise SftError
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -26,7 +36,7 @@ pub(all) suberror SftError {
 pub impl Show for SftError
 
 // Types and methods
-#derive(Eq, @debug.Debug)
+#derive(Compare, Eq, Hash, @debug.Debug, @json.FromJson, @json.ToJson)
 pub(all) enum DType {
   Bool
   U8
@@ -41,13 +51,19 @@ pub(all) enum DType {
   Bf16
   F8E4M3
   F8E5M2
+  F6E2M3
+  F6E3M2
+  F4
+  E8M0
   F32
   F64
+  C64
 }
+pub fn DType::bit_width(Self) -> Int32
 pub fn DType::byte_size(Self) -> Int32
 pub fn DType::code(Self) -> String
-pub fn DType::from_code(StringView) -> Self?
 pub fn DType::of(StringView) -> Self?
+pub fn DType::storage_bytes(Self, Int64) -> Int64
 
 pub struct Header {
   metadata : Map[String, String]
@@ -57,16 +73,50 @@ pub struct Header {
   total_size : Int64
 }
 pub fn Header::read_rows(Self, &@slice.ByteSource, String, start~ : Int32, end~ : Int32) -> Bytes raise SftError
+pub fn Header::read_rows_into(Self, &@slice.ByteSource, String, start~ : Int32, end~ : Int32, @slice.MutByteSlice) -> Unit raise SftError
+pub fn Header::read_slice(Self, &@slice.ByteSource, String, ArrayView[(Int32, Int32)]) -> Bytes raise SftError
 pub fn Header::read_tensor(Self, &@slice.ByteSource, String) -> Bytes raise SftError
+pub fn Header::read_tensor_into(Self, &@slice.ByteSource, String, @slice.MutByteSlice) -> Unit raise SftError
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Limits {
   max_header_size : Int32
   max_tensors : Int32
+  max_ndim : Int32
 }
-pub fn Limits::new(max_header_size? : Int32, max_tensors? : Int32) -> Self
+pub fn Limits::new(max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32) -> Self
 #callsite(autofill(loc))
-pub fn Limits::resolve(limits? : Self, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise SftError
+pub fn Limits::resolve(limits? : Self, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self raise SftError
+
+pub struct MetaBuilder {
+  entries : Map[String, String]
+}
+pub fn MetaBuilder::arch(Self, String) -> Self
+pub fn MetaBuilder::build(Self) -> Map[String, String]
+pub fn MetaBuilder::format(Self, String) -> Self
+pub fn MetaBuilder::from_map(Map[String, String]) -> Self
+pub fn MetaBuilder::get(Self, String) -> String?
+pub fn MetaBuilder::get_arch(Self) -> String?
+pub fn MetaBuilder::get_format(Self) -> String?
+pub fn MetaBuilder::get_lora_alpha(Self) -> Double?
+pub fn MetaBuilder::get_lora_rank(Self) -> Int32?
+pub fn MetaBuilder::get_quantization(Self) -> String?
+pub fn MetaBuilder::get_step(Self) -> Int64?
+pub fn MetaBuilder::lora_alpha(Self, Double) -> Self
+pub fn MetaBuilder::lora_rank(Self, Int32) -> Self
+pub fn MetaBuilder::new() -> Self
+pub fn MetaBuilder::quantization(Self, String) -> Self
+pub fn MetaBuilder::set(Self, String, String) -> Self
+pub fn MetaBuilder::step(Self, Int64) -> Self
+
+pub(all) struct ModelSummary {
+  tensor_count : Int32
+  shard_count : Int32
+  total_params : Int64
+  total_bytes : Int64
+  by_dtype : Map[String, Int64]
+  by_prefix : Map[String, Int64]
+}
 
 pub struct SafeTensors {
   metadata : Map[String, String]
@@ -77,18 +127,45 @@ pub struct SafeTensors {
 pub fn SafeTensors::at(Self, String) -> TensorView?
 pub fn SafeTensors::contains(Self, String) -> Bool
 #callsite(autofill(loc))
-pub fn SafeTensors::deserialize(BytesView, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Self raise SftError
+pub fn SafeTensors::deserialize(BytesView, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Self raise SftError
 pub fn SafeTensors::get(Self, String) -> TensorView?
 pub fn SafeTensors::iter2(Self) -> Iter2[String, TensorView]
 pub fn SafeTensors::length(Self) -> Int32
+pub fn SafeTensors::metadata(Self) -> Map[String, String]
+pub fn SafeTensors::names(Self) -> Array[String]
 
 pub struct ShardIndex {
   total_size : Int64?
   weight_map : Map[String, String]
 }
+pub fn ShardIndex::contains(Self, String) -> Bool
+pub fn ShardIndex::encode(Self) -> String
+pub fn ShardIndex::new(Map[String, String], total_size? : Int64) -> Self raise SftError
 pub fn ShardIndex::parse(StringView) -> Self raise SftError
 pub fn ShardIndex::shard_of(Self, String) -> String?
 pub fn ShardIndex::shards(Self) -> Array[String]
+pub fn ShardIndex::tensor_names(Self) -> Array[String]
+
+pub struct ShardReader {
+  index : ShardIndex
+  opener : ((String) -> &@slice.ByteSource raise SftError)?
+  limits : Limits
+  sources : Map[String, &@slice.ByteSource]
+  headers : Map[String, Header]
+}
+#alias("_[_]")
+pub fn ShardReader::at(Self, String) -> TensorMeta? raise SftError
+pub fn ShardReader::contains(Self, String) -> Bool
+#callsite(autofill(loc))
+pub fn ShardReader::open(ShardIndex, (String) -> &@slice.ByteSource raise SftError, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Self raise SftError
+pub fn ShardReader::read_rows(Self, String, start~ : Int32, end~ : Int32) -> Bytes raise SftError
+pub fn ShardReader::read_slice(Self, String, ArrayView[(Int32, Int32)]) -> Bytes raise SftError
+pub fn ShardReader::read_tensor(Self, String) -> Bytes raise SftError
+pub fn ShardReader::read_tensor_into(Self, String, @slice.MutByteSlice) -> Unit raise SftError
+pub fn ShardReader::shards(Self) -> Array[String]
+#callsite(autofill(loc))
+pub fn ShardReader::single(&@slice.ByteSource, limits? : Limits, max_header_size? : Int32, max_tensors? : Int32, max_ndim? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Limits], loc~ : SourceLoc) -> Self raise SftError
+pub fn ShardReader::tensor_names(Self) -> Array[String]
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TensorMeta {
@@ -103,6 +180,8 @@ pub(all) struct TensorView {
   shape : Array[Int32]
   data : BytesView
 }
+pub fn TensorView::numel(Self) -> Int64 raise SftError
+pub fn TensorView::slice_axis(Self, axis~ : Int32, start~ : Int32, end~ : Int32) -> Self raise SftError
 pub fn TensorView::slice_rows(Self, start~ : Int32, end~ : Int32) -> Self raise SftError
 
 // Type aliases

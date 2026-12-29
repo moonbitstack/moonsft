@@ -8,22 +8,64 @@ pub struct ShardIndex {
 }
 
 ///|
+fn validate_shard_name(name : String) -> Unit raise SftError {
+  if name.is_empty() {
+    raise Refused("shard filename must not be empty")
+  }
+  if name.has_prefix("/") || name.has_prefix("\\") {
+    raise Refused("shard filename must be relative: \{name}")
+  }
+  if name.contains("\u{0}") {
+    raise Refused("shard filename contains null byte")
+  }
+  let mut seg = StringBuilder()
+  let mut len = 0
+  for ch in name {
+    if ch == '/' || ch == '\\' {
+      let s = seg.to_string()
+      if s == ".." {
+        raise Refused("shard filename contains path traversal: \{name}")
+      }
+      seg = StringBuilder()
+      len = 0
+    } else {
+      seg.write_char(ch)
+      len += 1
+    }
+  }
+  if len > 0 && seg.to_string() == ".." {
+    raise Refused("shard filename contains path traversal: \{name}")
+  }
+}
+
+///|
+/// Construct a validated `ShardIndex` from a `weight_map` and optional `total_size`.
+pub fn ShardIndex::new(
+  weight_map : Map[String, String],
+  total_size? : Int64,
+) -> ShardIndex raise SftError {
+  match total_size {
+    Some(n) =>
+      if n < 0L {
+        raise Refused("metadata.total_size must be non-negative")
+      }
+    None => ()
+  }
+  let copied : Map[String, String] = Map([])
+  for tensor_name, shard_file in weight_map {
+    validate_shard_name(shard_file)
+    copied[tensor_name] = shard_file
+  }
+  { total_size, weight_map: copied, }
+}
+
+///|
 /// Parse a HuggingFace `model.safetensors.index.json` manifest.
 ///
-/// `weight_map` is required and must map tensor names to string filenames. A
-/// present `metadata` object may carry an integer `total_size`.
-///
-/// ```mbt nocheck
-/// let manifest_inline = "{\"metadata\":{\"total_size\":64},\"weight_map\":{\"a\":\"m-1.safetensors\",\"b\":\"m-2.safetensors\"}}"
-/// let index_inline = @moonsft.ShardIndex::parse(manifest_inline) catch {
-///   _ => abort("shard index failed")
-/// }
-/// assert_eq(index_inline.total_size, Some(64L))
-/// assert_eq(index_inline.shard_of("b"), Some("m-2.safetensors"))
-/// assert_eq(index_inline.shards(), ["m-1.safetensors", "m-2.safetensors"])
-/// ```
+/// `weight_map` is required and must map tensor names to safe relative filenames.
+/// A present `metadata` object may carry a non-negative integer `total_size`.
 pub fn ShardIndex::parse(text : StringView) -> ShardIndex raise SftError {
-  let root = @moonjson.loads(text, @moonjson.strict) catch {
+  let root = @moonjson.loads(text, flavor=@moonjson.strict) catch {
     err => raise Refused("invalid shard index JSON: \{err.message()}")
   }
   let obj = match @moonjson.as_object(root) {
@@ -57,38 +99,60 @@ pub fn ShardIndex::parse(text : StringView) -> ShardIndex raise SftError {
   let weight_map : Map[String, String] = Map([])
   for tensor_name, shard_val in wm_obj {
     match @moonjson.as_string(shard_val) {
-      Some(file) => weight_map[tensor_name] = file
+      Some(file) => {
+        validate_shard_name(file)
+        weight_map[tensor_name] = file
+      }
       None => raise Refused("weight_map[\{tensor_name}] must be a string")
     }
   }
-  { total_size, weight_map, }
+  ShardIndex::new(weight_map, total_size?)
+}
+
+///|
+/// Serialize this shard index to deterministic `model.safetensors.index.json` text.
+pub fn ShardIndex::encode(self : ShardIndex) -> String {
+  let root : Map[String, Json] = Map([])
+  match self.total_size {
+    Some(n) =>
+      root["metadata"] = Json::object({
+        "total_size": Json::number(n.to_double()),
+      })
+    None => ()
+  }
+  let wm : Map[String, Json] = Map([])
+  for k, v in self.weight_map {
+    wm[k] = Json::string(v)
+  }
+  root["weight_map"] = Json::object(wm)
+  @moonjson.dumps(Json::object(root), sort=true)
 }
 
 ///|
 /// Look up which shard file holds `tensor_name`, or `None` when it is not listed.
-///
-/// ```mbt nocheck
-/// let manifest_probe = "{\"weight_map\":{\"a\":\"m-1.safetensors\"}}"
-/// let index_probe = @moonsft.ShardIndex::parse(manifest_probe) catch {
-///   _ => abort("shard index failed")
-/// }
-/// assert_eq(index_probe.shard_of("a"), Some("m-1.safetensors"))
-/// assert_eq(index_probe.shard_of("missing") is None, true)
-/// ```
 pub fn ShardIndex::shard_of(self : ShardIndex, tensor_name : String) -> String? {
   self.weight_map.get(tensor_name)
 }
 
 ///|
+/// Return `true` when `tensor_name` is listed in `weight_map`.
+pub fn ShardIndex::contains(self : ShardIndex, tensor_name : String) -> Bool {
+  self.weight_map.contains(tensor_name)
+}
+
+///|
+/// Return the lexicographically sorted list of tensor names in this index.
+pub fn ShardIndex::tensor_names(self : ShardIndex) -> Array[String] {
+  let out : Array[String] = []
+  for name, _ in self.weight_map {
+    out.push(name)
+  }
+  out.sort()
+  out
+}
+
+///|
 /// Return the deduplicated, lexicographically sorted list of shard filenames.
-///
-/// ```mbt nocheck
-/// let manifest_list = "{\"weight_map\":{\"a\":\"z.safetensors\",\"b\":\"a.safetensors\",\"c\":\"z.safetensors\"}}"
-/// let index_list = @moonsft.ShardIndex::parse(manifest_list) catch {
-///   _ => abort("shard index failed")
-/// }
-/// assert_eq(index_list.shards(), ["a.safetensors", "z.safetensors"])
-/// ```
 pub fn ShardIndex::shards(self : ShardIndex) -> Array[String] {
   let seen : Map[String, Bool] = Map([])
   let out : Array[String] = []

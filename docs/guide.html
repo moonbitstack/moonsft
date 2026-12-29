@@ -201,13 +201,13 @@ println(
     <section class="guide-sec" id="dtypes">
       <span class="sec-kicker" data-zh="步骤 05 · 类型目录">Step 05 · DType catalogue</span>
       <h2 data-zh-html="十五种标量类型，<em>一个字节宽度表。</em>">Fifteen scalar types, <em>one width table.</em></h2>
-      <p data-zh-html="<code>DType::from_code</code> 解析官方 dtype 字符串，<code>DType::code</code> 取回官方代码，<code>DType::byte_size</code> 返回元素字节宽度（1 到 8）。未知代码返回 <code>None</code>。"><code>DType::from_code</code> parses an official dtype string, <code>DType::code</code> returns the official code, and <code>DType::byte_size</code> gives the element width from 1 to 8. Unknown codes return <code>None</code>.</p>
+      <p data-zh-html="<code>DType::of</code> 解析官方 dtype 字符串，<code>DType::code</code> 取回官方代码，<code>DType::byte_size</code> 返回元素字节宽度（1 到 8）。未知代码返回 <code>None</code>。"><code>DType::of</code> parses an official dtype string, <code>DType::code</code> returns the official code, and <code>DType::byte_size</code> gives the element width from 1 to 8. Unknown codes return <code>None</code>.</p>
       <div class="codecard">
           <div class="code-head"><b>src/main.mbt</b><span>moonbit</span></div>
-          <pre data-lang="mbt">let dt5 = @moonsft.DType::from_code("BF16")
+          <pre data-lang="mbt">let dt5 = @moonsft.DType::of("BF16")
 println("bf16=\{dt5.unwrap().code()} width=\{dt5.unwrap().byte_size()}")
 println(
-  "f32_width=\{@moonsft.DType::F32.byte_size()} unknown=\{@moonsft.DType::from_code("F128") is None}",
+  "f32_width=\{@moonsft.DType::F32.byte_size()} unknown=\{@moonsft.DType::of("F128") is None}",
 )</pre>
         </div>
       <div class="output-card">

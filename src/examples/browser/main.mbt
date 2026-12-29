@@ -216,7 +216,7 @@ pub fn sft_dtypes(_unused : String) -> String {
         "code": Json::string(code),
         "bytes": Json::number(dtype.byte_size().to_double()),
         "roundtrip": Json::boolean(
-          match @moonsft.DType::from_code(code) {
+          match @moonsft.DType::of(code) {
             Some(other) => other == dtype
             None => false
           },
@@ -410,7 +410,7 @@ pub fn sft_index(index_text : String, query : String) -> String {
   let idx = @moonsft.ShardIndex::parse(index_text) catch {
     err => return json_error(err).stringify()
   }
-  let root = @moonjson.loads(index_text, @moonjson.strict) catch {
+  let root = @moonjson.loads(index_text, flavor=@moonjson.strict) catch {
     _ =>
       return Json::object({
         "ok": Json::boolean(false),

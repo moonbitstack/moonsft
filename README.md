@@ -19,7 +19,7 @@
 
 | Area | Public surface | What it does |
 |:--|:--|:--|
-| DType | `DType`, `DType::code`, `DType::from_code`, `DType::byte_size` | All 15 scalar codes (`BOOL`, `U8`, `I8`, `I16`, `U16`, `I32`, `U32`, `I64`, `U64`, `F16`, `BF16`, `F8_E4M3`, `F8_E5M2`, `F32`, `F64`) and their 1–8 byte element widths |
+| DType | `DType`, `DType::code`, `DType::of`, `DType::byte_size` | All 15 scalar codes (`BOOL`, `U8`, `I8`, `I16`, `U16`, `I32`, `U32`, `I64`, `U64`, `F16`, `BF16`, `F8_E4M3`, `F8_E5M2`, `F32`, `F64`) and their 1–8 byte element widths |
 | Read | `SafeTensors`, `SafeTensors::deserialize`, `SafeTensors::get`, `SafeTensors::length`, `TensorView` | Strict header validation with `max_header_size`; returns zero-copy `TensorView` slices and string metadata |
 | Write | `serialize` | Deterministic sorted tensor order, space-padded 8-byte header, contiguous payloads, reserved `__metadata__` name |
 | Route | `ShardIndex`, `ShardIndex::parse`, `ShardIndex::shard_of`, `ShardIndex::shards` | Parses `weight_map` and optional `total_size`; resolves a tensor name or lists distinct shard files |

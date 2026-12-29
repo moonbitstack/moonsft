@@ -1,6 +1,6 @@
 name = "moonbitstack/moonsft"
 
-version = "0.1.6"
+version = "0.2.0"
 
 readme = "README.md"
 
@@ -15,6 +15,10 @@ keywords = [
   "sharded-weights",
   "model-checkpoint",
   "huggingface",
+  "fp8",
+  "fp4",
+  "microscaling",
+  "quantization",
   "ml",
   "ai",
   "zero-copy",
@@ -26,7 +30,7 @@ description = "Zero-copy Safetensors weight container and shard index codec for 
 source = "src"
 
 import {
-  "moonbitstack/moonvar@0.5.0",
-  "moonbitstack/moonjson@0.7.0",
-  "moonbitstack/moonknob@0.4.0",
+  "moonbitstack/moonvar@0.6.0",
+  "moonbitstack/moonjson@0.8.0",
+  "moonbitstack/moonknob@0.5.0",
 }

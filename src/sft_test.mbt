@@ -173,15 +173,15 @@ test "DType code and width table covers every official scalar type" {
   let widths : Array[Int32] = [1, 1, 1, 2, 2, 4, 4, 8, 8, 2, 2, 1, 1, 4, 8]
   assert_eq(codes.length(), 15)
   for i, code in codes {
-    let parsed = @moonsft.DType::from_code(code)
+    let parsed = @moonsft.DType::of(code)
     assert_true(parsed is Some(_))
     let dtype = parsed.unwrap()
     assert_eq(dtype.code(), code)
     assert_eq(dtype.byte_size(), widths[i])
   }
-  assert_eq(@moonsft.DType::from_code("F128") is None, true)
-  assert_eq(@moonsft.DType::from_code("f32") is None, true)
-  assert_eq(@moonsft.DType::from_code("") is None, true)
+  assert_eq(@moonsft.DType::of("F128") is None, true)
+  assert_eq(@moonsft.DType::of("f32") is None, true)
+  assert_eq(@moonsft.DType::of("") is None, true)
 }
 
 ///|

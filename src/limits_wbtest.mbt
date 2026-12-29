@@ -11,10 +11,10 @@ test "Limits::resolve merges preset, config, flat overrides and warns on clash" 
     wins=Extra,
     clash=Warn(fn(msg) { warnings.push(msg) }),
   )
-  assert_eq(extra, { max_header_size: 4096, max_tensors: 4, })
+  assert_eq(extra, { max_header_size: 4096, max_tensors: 4, max_ndim: 32, })
   assert_eq(warnings.length(), 1)
   let base = Limits::resolve(limits=cfg, max_tensors=4, wins=Base)
-  assert_eq(base, { max_header_size: 4096, max_tensors: 8, })
+  assert_eq(base, { max_header_size: 4096, max_tensors: 8, max_ndim: 32, })
 }
 
 ///|
